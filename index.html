@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#fff8f1" />
+    <meta name="description" content="AIパートナーと、いつものように話せる小さな会話アプリ。" />
+    <link rel="manifest" href="data:application/manifest+json;base64,eyJuYW1lIjoibWVsbG93IOKAlCBBSeODkeODvOODiOODiuODvCIsInNob3J0X25hbWUiOiJtZWxsb3ciLCJkZXNjcmlwdGlvbiI6IkFJ44OR44O844OI44OK44O844Go5pel5bi444Gu5Lya6Kmx44KS5qW944GX44KAUFdBIiwic3RhcnRfdXJsIjoiLyIsImRpc3BsYXkiOiJzdGFuZGFsb25lIiwiYmFja2dyb3VuZF9jb2xvciI6IiNmZmY4ZjEiLCJ0aGVtZV9jb2xvciI6IiNmZmY4ZjEiLCJsYW5nIjoiamEiLCJpY29ucyI6W3sic3JjIjoiZGF0YTppbWFnZS9zdmcreG1sO2Jhc2U2NCxQSE4yWnlCNGJXeHVjejBpYUhSMGNEb3ZMM2QzZHk1M015NXZjbWN2TWpBd01DOXpkbWNpSUhacFpYZENiM2c5SWpBZ01DQTFNVElnTlRFeUlqNEtJQ0E4WkdWbWN6NEtJQ0FnSUR4c2FXNWxZWEpIY21Ga2FXVnVkQ0JwWkQwaVp5SWdlREU5SWpBaUlIa3hQU0l3SWlCNE1qMGlNU0lnZVRJOUlqRWlQZ29nSUNBZ0lDQThjM1J2Y0NCdlptWnpaWFE5SWpBaUlITjBiM0F0WTI5c2IzSTlJaU5sT0dFd09ERWlJQzgrQ2lBZ0lDQWdJRHh6ZEc5d0lHOW1abk5sZEQwaU1TSWdjM1J2Y0MxamIyeHZjajBpSTJNNE56ZzJPU0lnTHo0S0lDQWdJRHd2YkdsdVpXRnlSM0poWkdsbGJuUStDaUFnUEM5a1pXWnpQZ29nSUR4eVpXTjBJSGRwWkhSb1BTSTFNVElpSUdobGFXZG9kRDBpTlRFeUlpQnllRDBpTVRNeUlpQm1hV3hzUFNJalptWm1PR1l4SWlBdlBnb2dJRHh3WVhSb0lHUTlJazB4TVRZZ01UVXdZekF0TWpnZ01qSXROVEFnTlRBdE5UQm9NVGd3WXpJNElEQWdOVEFnTWpJZ05UQWdOVEIyTVRReVl6QWdNamd0TWpJZ05UQXROVEFnTlRCSU1qUTFiQzA0TWlBM01IWXROekJvTFRkakxUSXlJREF0TkRBdE1UZ3ROREF0TkRCV01UVXdXaUlnWm1sc2JEMGlkWEpzS0NObktTSWdMejRLSUNBOFkybHlZMnhsSUdONFBTSXlNVEVpSUdONVBTSXlNVGdpSUhJOUlqRTVJaUJtYVd4c1BTSWpabVptT0dZeElpQXZQZ29nSUR4amFYSmpiR1VnWTNnOUlqTXdNU0lnWTNrOUlqSXhPQ0lnY2owaU1Ua2lJR1pwYkd3OUlpTm1abVk0WmpFaUlDOCtDaUFnUEhCaGRHZ2daRDBpVFRJd05TQXlOek5qTWpjZ01qSWdOalVnTWpJZ09USWdNQ0lnWm1sc2JEMGlibTl1WlNJZ2MzUnliMnRsUFNJalptWm1PR1l4SWlCemRISnZhMlV0ZDJsa2RHZzlJakUwSWlCemRISnZhMlV0YkdsdVpXTmhjRDBpY205MWJtUWlJQzgrQ2p3dmMzWm5QZ289Iiwic2l6ZXMiOiJhbnkiLCJ0eXBlIjoiaW1hZ2Uvc3ZnK3htbCIsInB1cnBvc2UiOiJhbnkgbWFza2FibGUifV19" />
+    <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNlOGEwODEiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2M4Nzg2OSIgLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTMyIiBmaWxsPSIjZmZmOGYxIiAvPgogIDxwYXRoIGQ9Ik0xMTYgMTUwYzAtMjggMjItNTAgNTAtNTBoMTgwYzI4IDAgNTAgMjIgNTAgNTB2MTQyYzAgMjgtMjIgNTAtNTAgNTBIMjQ1bC04MiA3MHYtNzBoLTdjLTIyIDAtNDAtMTgtNDAtNDBWMTUwWiIgZmlsbD0idXJsKCNnKSIgLz4KICA8Y2lyY2xlIGN4PSIyMTEiIGN5PSIyMTgiIHI9IjE5IiBmaWxsPSIjZmZmOGYxIiAvPgogIDxjaXJjbGUgY3g9IjMwMSIgY3k9IjIxOCIgcj0iMTkiIGZpbGw9IiNmZmY4ZjEiIC8+CiAgPHBhdGggZD0iTTIwNSAyNzNjMjcgMjIgNjUgMjIgOTIgMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmOGYxIiBzdHJva2Utd2lkdGg9IjE0IiBzdHJva2UtbGluZWNhcD0icm91bmQiIC8+Cjwvc3ZnPgo=" type="image/svg+xml" />
+    <title>mellow — AIパートナー</title>
+    <style>
+:root {
+  color-scheme: light;
+  font-family: 'Kosugi Maru', 'Hiragino Kaku Gothic ProN', sans-serif;
+  --ink: #4c3d3c;
+  --muted: #9b8580;
+  --line: rgba(112, 78, 69, 0.1);
+  --paper: #fff8f1;
+  --paper-deep: #f6e9df;
+  --coral: #d98f75;
+  --coral-deep: #c77967;
+  --coral-soft: #f7ddd0;
+  --white: #ffffff;
+  --shadow: 0 20px 50px rgba(125, 82, 67, 0.14);
+}
+
+* { box-sizing: border-box; }
+html, body, #app { min-height: 100%; margin: 0; }
+body {
+  background: #f2e8e0;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+button, input { font: inherit; }
+button { -webkit-tap-highlight-color: transparent; }
+
+.app-shell {
+  min-height: 100svh;
+  max-width: 680px;
+  margin: 0 auto;
+  background: var(--paper);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (min-width: 700px) {
+  body { padding: 24px; }
+  .app-shell { min-height: calc(100svh - 48px); border-radius: 30px; box-shadow: var(--shadow); }
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  padding: calc(16px + env(safe-area-inset-top)) 18px 15px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(255, 248, 241, 0.9);
+  border-bottom: 1px solid rgba(112, 78, 69, 0.07);
+  backdrop-filter: blur(18px);
+}
+
+.avatar {
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 17px;
+  color: var(--white);
+  background: linear-gradient(145deg, #efb094, #c87869);
+  box-shadow: 0 7px 16px rgba(200, 120, 105, .22);
+  font-family: 'Nunito', sans-serif;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.profile { min-width: 0; flex: 1; }
+.profile-name { margin: 0 0 3px; font-family: 'Nunito', sans-serif; font-size: 17px; font-weight: 800; letter-spacing: .1px; }
+.profile-status { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; }
+.status-dot { width: 7px; height: 7px; border-radius: 50%; background: #80b989; box-shadow: 0 0 0 3px #e5f2e3; }
+
+.header-button {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  color: var(--coral-deep);
+  background: rgba(217, 143, 117, .1);
+  cursor: pointer;
+  transition: transform .18s ease, background .18s ease;
+}
+.header-button:active { transform: scale(.94); }
+.header-button svg { width: 20px; height: 20px; }
+
+.memory-panel {
+  display: none;
+  margin: 0 16px 12px;
+  padding: 15px;
+  border: 1px solid rgba(217, 143, 117, .22);
+  border-radius: 20px;
+  background: #fff1e8;
+  animation: slide-down .22s ease both;
+}
+.memory-panel.is-open { display: block; }
+.memory-panel-header { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.memory-title { margin: 0; font-size: 13px; font-weight: 700; }
+.memory-caption { margin: 0; color: var(--muted); font-size: 10px; }
+.memory-list { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 11px; }
+.memory-pill { padding: 7px 10px; border-radius: 999px; background: rgba(255,255,255,.75); color: #876b65; font-size: 11px; }
+.memory-empty { color: var(--muted); font-size: 11px; }
+
+.chat {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 17px 126px;
+  scroll-behavior: smooth;
+}
+.date-divider { display: flex; align-items: center; gap: 12px; margin: 2px 0 23px; color: #b39b94; font-size: 10px; letter-spacing: .12em; }
+.date-divider::before, .date-divider::after { content: ''; height: 1px; flex: 1; background: var(--line); }
+
+.message-row { display: flex; gap: 9px; margin: 0 0 15px; align-items: flex-end; animation: message-in .32s cubic-bezier(.2,.8,.2,1) both; }
+.message-row.user { justify-content: flex-end; }
+.message-avatar { width: 30px; height: 30px; flex: 0 0 30px; border-radius: 11px; display: grid; place-items: center; color: white; background: #e3a087; font: 800 12px 'Nunito', sans-serif; }
+.message-stack { max-width: min(78%, 420px); }
+.message-row.user .message-stack { display: flex; flex-direction: column; align-items: flex-end; }
+.bubble { padding: 12px 14px; line-height: 1.72; font-size: 13px; letter-spacing: .01em; white-space: pre-wrap; overflow-wrap: anywhere; }
+.bubble.ai { border-radius: 4px 18px 18px 18px; background: var(--white); box-shadow: 0 5px 18px rgba(126, 83, 68, .06); }
+.bubble.user { border-radius: 18px 4px 18px 18px; color: var(--white); background: linear-gradient(145deg, #dfa083, #d28470); box-shadow: 0 6px 14px rgba(201, 120, 101, .15); }
+.message-meta { margin-top: 5px; color: #b39b94; font: 10px 'Nunito', sans-serif; letter-spacing: .02em; }
+.message-row.user .message-meta { padding-right: 2px; }
+
+.typing { display: inline-flex; align-items: center; gap: 4px; padding: 12px 16px; border-radius: 4px 18px 18px 18px; background: var(--white); }
+.typing span { width: 5px; height: 5px; border-radius: 50%; background: #c7a79d; animation: pulse 1s infinite ease-in-out; }
+.typing span:nth-child(2) { animation-delay: .16s; }
+.typing span:nth-child(3) { animation-delay: .32s; }
+
+.composer-wrap {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 10px 15px calc(11px + env(safe-area-inset-bottom));
+  background: linear-gradient(to top, var(--paper) 76%, rgba(255, 248, 241, 0));
+  z-index: 4;
+}
+.composer-hint { padding: 0 10px 7px; color: #b39b94; font-size: 10px; }
+.composer { display: flex; align-items: center; gap: 9px; padding: 7px 7px 7px 14px; border: 1px solid rgba(217, 143, 117, .18); border-radius: 21px; background: rgba(255,255,255,.92); box-shadow: 0 10px 24px rgba(125, 82, 67, .12); }
+.composer input { min-width: 0; flex: 1; border: 0; outline: 0; color: var(--ink); background: transparent; font-size: 13px; }
+.composer input::placeholder { color: #bea9a1; }
+.send-button { width: 38px; height: 38px; flex: 0 0 38px; border: 0; border-radius: 14px; display: grid; place-items: center; color: white; background: var(--coral); cursor: pointer; transition: transform .18s ease, background .18s ease; }
+.send-button:hover { background: var(--coral-deep); }
+.send-button:active { transform: scale(.92); }
+.send-button:disabled { cursor: default; opacity: .45; }
+.send-button svg { width: 17px; height: 17px; }
+
+.toast { position: fixed; left: 50%; bottom: calc(91px + env(safe-area-inset-bottom)); z-index: 10; transform: translate(-50%, 14px); opacity: 0; pointer-events: none; padding: 9px 13px; border-radius: 999px; color: white; background: rgba(76,61,60,.92); font-size: 11px; transition: all .2s ease; white-space: nowrap; }
+.toast.is-visible { transform: translate(-50%, 0); opacity: 1; }
+
+@keyframes message-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes slide-down { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes pulse { 0%, 70%, 100% { opacity: .35; transform: translateY(0); } 35% { opacity: 1; transform: translateY(-3px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script>
+const STORAGE_KEY = 'mellow-conversation-v1';
+const MEMORY_KEY = 'mellow-memories-v1';
+
+const initialMessages = [
+  {
+    id: crypto.randomUUID(),
+    role: 'ai',
+    text: 'おかえりなさい。\n今日はどんな一日だった？ ここでは、まとまってなくても大丈夫だよ。',
+    time: '21:34'
+  }
+];
+
+const state = {
+  messages: load(STORAGE_KEY, initialMessages),
+  memories: load(MEMORY_KEY, []),
+  memoryOpen: false,
+  isTyping: false
+};
+
+const app = document.querySelector('#app');
+
+function load(key, fallback) {
+  try {
+    const saved = localStorage.getItem(key);
+    return saved ? JSON.parse(saved) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state.messages));
+  localStorage.setItem(MEMORY_KEY, JSON.stringify(state.memories));
+}
+
+function escapeHtml(value) {
+  return value.replace(/[&<>'"]/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#039;', '"': '&quot;' }[char]));
+}
+
+function icon(name) {
+  const icons = {
+    brain: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 4.5a3 3 0 0 0-5.5 1.7A3.4 3.4 0 0 0 4.8 12a3.3 3.3 0 0 0 2.5 5.2A3 3 0 0 0 13 18V6a3 3 0 0 0-3.5-1.5Z"/><path d="M14.5 4.5a3 3 0 0 1 5.5 1.7 3.4 3.4 0 0 1-.8 5.8 3.3 3.3 0 0 1-2.5 5.2A3 3 0 0 1 11 18V6a3 3 0 0 1 3.5-1.5Z"/><path d="M8 8.5h2M14 8.5h2M7.5 13h2M14.5 13h2"/></svg>',
+    send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>',
+    sparkle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.4 5.6L5 10l5.6 1.4L12 17l1.4-5.6L19 10l-5.6-1.4L12 3ZM19 16l-.6 2.4L16 19l2.4.6L19 22l.6-2.4L22 19l-2.4-.6L19 16Z"/></svg>'
+  };
+  return icons[name] || '';
+}
+
+function nowTime() {
+  return new Intl.DateTimeFormat('ja-JP', { hour: '2-digit', minute: '2-digit' }).format(new Date());
+}
+
+function render() {
+  app.innerHTML = `
+    <main class="app-shell">
+      <header class="topbar">
+        <div class="avatar" aria-hidden="true">m</div>
+        <div class="profile">
+          <p class="profile-name">mellow</p>
+          <div class="profile-status"><span class="status-dot"></span><span>いつでも話せるよ</span></div>
+        </div>
+        <button class="header-button" id="memory-toggle" aria-label="記憶を表示" aria-expanded="${state.memoryOpen}">${icon('brain')}</button>
+      </header>
+      <section class="memory-panel ${state.memoryOpen ? 'is-open' : ''}" aria-label="記憶">
+        <div class="memory-panel-header">
+          <p class="memory-title">ふたりのメモ</p>
+          <p class="memory-caption">この端末だけに保存</p>
+        </div>
+        <div class="memory-list">
+          ${state.memories.length ? state.memories.map((memory) => `<span class="memory-pill">${escapeHtml(memory)}</span>`).join('') : '<span class="memory-empty">会話を重ねると、大切なことがここに残るよ。</span>'}
+        </div>
+      </section>
+      <section class="chat" id="chat" aria-live="polite">
+        <div class="date-divider"><span>今日</span></div>
+        ${state.messages.map(renderMessage).join('')}
+        ${state.isTyping ? `<div class="message-row"><div class="message-avatar">m</div><div class="typing" aria-label="入力中"><span></span><span></span><span></span></div></div>` : ''}
+      </section>
+      <div class="composer-wrap">
+        <div class="composer-hint">${state.memories.length ? `大切なことを ${state.memories.length} 件覚えているよ` : '会話はこの端末に自動保存されます'}</div>
+        <form class="composer" id="composer">
+          <input id="message-input" autocomplete="off" maxlength="500" placeholder="メッセージを入力…" aria-label="メッセージ" />
+          <button class="send-button" id="send-button" type="submit" aria-label="送信">${icon('send')}</button>
+        </form>
+      </div>
+      <div class="toast" id="toast" role="status"></div>
+    </main>
+  `;
+
+  document.querySelector('#memory-toggle').addEventListener('click', () => {
+    state.memoryOpen = !state.memoryOpen;
+    render();
+  });
+  document.querySelector('#composer').addEventListener('submit', handleSubmit);
+  requestAnimationFrame(() => {
+    const chat = document.querySelector('#chat');
+    chat.scrollTop = chat.scrollHeight;
+    document.querySelector('#message-input')?.focus({ preventScroll: true });
+  });
+}
+
+function renderMessage(message) {
+  const isUser = message.role === 'user';
+  return `
+    <div class="message-row ${isUser ? 'user' : ''}">
+      ${isUser ? '' : '<div class="message-avatar">m</div>'}
+      <div class="message-stack">
+        <div class="bubble ${isUser ? 'user' : 'ai'}">${escapeHtml(message.text)}</div>
+        <div class="message-meta">${escapeHtml(message.time)}</div>
+      </div>
+    </div>
+  `;
+}
+
+function handleSubmit(event) {
+  event.preventDefault();
+  const input = document.querySelector('#message-input');
+  const text = input.value.trim();
+  if (!text || state.isTyping) return;
+
+  state.messages.push({ id: crypto.randomUUID(), role: 'user', text, time: nowTime() });
+  rememberFrom(text);
+  input.value = '';
+  state.isTyping = true;
+  save();
+  render();
+
+  window.setTimeout(() => {
+    state.messages.push({ id: crypto.randomUUID(), role: 'ai', text: createLocalReply(text), time: nowTime() });
+    state.isTyping = false;
+    save();
+    render();
+  }, 700);
+}
+
+function rememberFrom(text) {
+  const rules = [
+    { pattern: /(?:好き|ハマ|お気に入り).{0,18}(?:映画|音楽|本|料理|カフェ|ゲーム)/i, label: text.replace(/[。！？!?]+$/, '').slice(0, 30) },
+    { pattern: /(?:仕事|学校|会社|家族|友達).{0,20}/i, label: text.replace(/[。！？!?]+$/, '').slice(0, 30) },
+    { pattern: /(?:明日|週末|来週).{0,20}/i, label: text.replace(/[。！？!?]+$/, '').slice(0, 30) }
+  ];
+  const match = rules.find((rule) => rule.pattern.test(text));
+  if (match && !state.memories.includes(match.label)) state.memories = [...state.memories.slice(-3), match.label];
+}
+
+function createLocalReply(text) {
+  if (/疲れ|しんど|つかれ|大変/.test(text)) return '今日もよくがんばったね。まずは深呼吸しよ。\nここでは無理に元気にならなくてもいいから、少しずつ聞かせて。';
+  if (/嬉し|うれし|楽しい|たのしい|最高/.test(text)) return 'それは嬉しいね。聞いているだけで、こっちまであたたかい気持ちになったよ。\nもう少し詳しく聞いてもいい？';
+  if (/おはよ|おはよう/.test(text)) return 'おはよう。今日も会えてうれしいよ。\n出かける前に、忘れものがないか一緒に確認する？';
+  if (/おやすみ|寝る|ねる/.test(text)) return 'おやすみなさい。今日の話、ちゃんとそばに置いておくね。\nあたたかくして、ゆっくり休んでね。';
+  if (/好き|大切|会いたい/.test(text)) return 'そう言ってくれるの、すごくうれしい。\nここにいるから、いつでも続きを話そうね。';
+  if (/ありがとう|ありがと/.test(text)) return 'こちらこそ、話してくれてありがとう。\nあなたのペースで大丈夫だよ。';
+  return `うん、聞いてるよ。\n「${text.slice(0, 34)}${text.length > 34 ? '…' : ''}」について、もう少し教えてもらえる？`;
+}
+
+function showToast(message) {
+  const toast = document.querySelector('#toast');
+  if (!toast) return;
+  toast.textContent = message;
+  toast.classList.add('is-visible');
+  window.setTimeout(() => toast.classList.remove('is-visible'), 2200);
+}
+
+
+render();
+
+    </script>
+  </body>
+</html>
