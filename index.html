@@ -167,6 +167,9 @@ button { -webkit-tap-highlight-color: transparent; }
 }
 .composer-hint { padding: 0 10px 7px; color: #806963; font-size: 12px; }
 .composer { display: flex; align-items: center; gap: 9px; padding: 7px 7px 7px 14px; border: 1px solid #d7e0e2; border-radius: 21px; background: #fff; box-shadow: 0 4px 14px rgba(65, 86, 91, .13); }
+.topic-composer-button, .memory-composer-button { height: 38px; flex: 0 0 auto; display: inline-flex; align-items: center; gap: 3px; padding: 0 8px; border: 0; border-radius: 13px; color: #05a947; background: #e8f8ee; cursor: pointer; font-size: 12px; font-weight: 700; }
+.topic-composer-button:active, .memory-composer-button:active { transform: scale(.94); }
+.topic-composer-button svg, .memory-composer-button svg { width: 16px; height: 16px; }
 .composer input { min-width: 0; flex: 1; border: 0; outline: 0; color: var(--ink); background: transparent; font-size: 16px; font-weight: 700; }
 .composer input::placeholder { color: #bea9a1; }
 .send-button { width: 38px; height: 38px; flex: 0 0 38px; border: 0; border-radius: 14px; display: grid; place-items: center; color: white; background: var(--coral); cursor: pointer; transition: transform .18s ease, background .18s ease; }
@@ -552,6 +555,8 @@ function render() {
       <div class="composer-wrap">
         <div class="composer-hint">${state.memories.length ? `大切なことを ${state.memories.length} 件覚えているよ` : '会話はこの端末に自動保存されます'}</div>
         <form class="composer" id="composer">
+          <button class="topic-composer-button" id="topic-composer-button" type="button" aria-label="メロから話題を振る">${icon('topic')}<span>話題</span></button>
+          <button class="memory-composer-button" id="memory-composer-button" type="button" aria-label="記憶を表示">${icon('brain')}<span>記憶</span></button>
           <input id="message-input" autocomplete="off" maxlength="500" placeholder="メッセージを入力…" aria-label="メッセージ" />
           <button class="send-button" id="send-button" type="submit" aria-label="送信">${icon('send')}</button>
         </form>
@@ -560,10 +565,13 @@ function render() {
   `;
 
   document.querySelector('#topic-button').addEventListener('click', handleTopicPrompt);
-  document.querySelector('#memory-toggle').addEventListener('click', () => {
+  document.querySelector('#topic-composer-button').addEventListener('click', handleTopicPrompt);
+  const toggleMemory = () => {
     state.memoryOpen = !state.memoryOpen;
     render();
-  });
+  };
+  document.querySelector('#memory-toggle').addEventListener('click', toggleMemory);
+  document.querySelector('#memory-composer-button').addEventListener('click', toggleMemory);
   document.querySelector('#composer').addEventListener('submit', handleSubmit);
   requestAnimationFrame(() => {
     const chat = document.querySelector('#chat');
