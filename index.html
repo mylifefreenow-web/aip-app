@@ -41,6 +41,7 @@ button { -webkit-tap-highlight-color: transparent; }
   min-height: 100svh;
   max-width: 680px;
   margin: 0 auto;
+  padding-top: 78px;
   background: var(--paper);
   position: relative;
   overflow: hidden;
@@ -50,12 +51,16 @@ button { -webkit-tap-highlight-color: transparent; }
 
 @media (min-width: 700px) {
   body { padding: 24px; }
+  .topbar { top: 24px; }
   .app-shell { min-height: calc(100svh - 48px); border-radius: 30px; box-shadow: var(--shadow); }
 }
 
 .topbar {
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 50%;
+  width: min(100%, 680px);
+  transform: translateX(-50%);
   z-index: 5;
   padding: calc(16px + env(safe-area-inset-top)) 18px 15px;
   display: flex;
@@ -102,6 +107,7 @@ button { -webkit-tap-highlight-color: transparent; }
 }
 .header-button:active { transform: scale(.94); }
 .header-button svg { width: 20px; height: 20px; }
+.voice-button.is-active { color: #fff; background: #06c755; box-shadow: 0 0 0 3px #d6f4df; }
 
 .memory-panel {
   display: none;
@@ -165,13 +171,26 @@ button { -webkit-tap-highlight-color: transparent; }
   background: linear-gradient(to top, var(--paper) 76%, rgba(247, 249, 250, 0));
   z-index: 4;
 }
-.composer-hint { padding: 0 10px 7px; color: #806963; font-size: 12px; }
+.composer-hint { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 10px 7px; color: #806963; font-size: 12px; }
+.genre-toggle { border: 0; padding: 3px 0; color: #05a947; background: transparent; cursor: pointer; font-size: 12px; font-weight: 700; }
+.genre-panel { display: none; margin: 0 0 8px; padding: 12px; border: 1px solid #d7e8dc; border-radius: 16px; background: rgba(255,255,255,.97); box-shadow: 0 4px 14px rgba(65, 86, 91, .12); }
+.genre-panel.is-open { display: block; }
+.genre-panel-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 2px 9px; color: #526166; font-size: 12px; }
+.genre-panel-title span { color: #8a999d; font-size: 11px; }
+.genre-back { border: 0; padding: 0; color: #05a947; background: transparent; cursor: pointer; font-weight: 700; }
+.genre-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; max-height: 190px; overflow-y: auto; }
+.genre-option { min-height: 35px; padding: 6px 8px; border: 1px solid #d7e8dc; border-radius: 10px; color: #276a42; background: #f3fbf5; cursor: pointer; font-size: 12px; font-weight: 700; text-align: left; }
+.genre-option:active, .quick-reply-button:active { transform: scale(.97); }
+.genre-groups .genre-option { display: flex; align-items: center; justify-content: space-between; }
+.genre-option span { color: #80a58c; font-size: 10px; font-weight: 600; }
 .composer { display: flex; align-items: center; gap: 9px; padding: 7px 7px 7px 14px; border: 1px solid #d7e0e2; border-radius: 21px; background: #fff; box-shadow: 0 4px 14px rgba(65, 86, 91, .13); }
 .topic-composer-button, .memory-composer-button { height: 38px; flex: 0 0 auto; display: inline-flex; align-items: center; gap: 3px; padding: 0 8px; border: 0; border-radius: 13px; color: #05a947; background: #e8f8ee; cursor: pointer; font-size: 12px; font-weight: 700; }
 .topic-composer-button:active, .memory-composer-button:active { transform: scale(.94); }
 .topic-composer-button svg, .memory-composer-button svg { width: 16px; height: 16px; }
 .composer input { min-width: 0; flex: 1; border: 0; outline: 0; color: var(--ink); background: transparent; font-size: 16px; font-weight: 700; }
 .composer input::placeholder { color: #bea9a1; }
+.message-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.quick-reply-button { padding: 8px 11px; border: 1px solid #bde5c9; border-radius: 999px; color: #078b3d; background: #effbf2; cursor: pointer; font-size: 12px; font-weight: 700; }
 .send-button { width: 38px; height: 38px; flex: 0 0 38px; border: 0; border-radius: 14px; display: grid; place-items: center; color: white; background: var(--coral); cursor: pointer; transition: transform .18s ease, background .18s ease; }
 .send-button:hover { background: var(--coral-deep); }
 .send-button:active { transform: scale(.92); }
@@ -319,6 +338,9 @@ const state = {
   messages: load(STORAGE_KEY, initialMessages),
   memories: load(MEMORY_KEY, []),
   memoryOpen: false,
+  genreOpen: false,
+  genreGroup: null,
+  voiceMode: false,
   isTyping: false
 };
 
@@ -375,6 +397,14 @@ const NEWS_GENRES = {
   '季節の話題・行事': ['季節', '行事', '祭り', 'イベント', '年末', '春'], '世界の珍しい話題': ['世界', '珍しい', '海外の話題', 'ギネス']
 };
 
+const NEWS_GENRE_GROUPS = {
+  'ニュース・社会': ['国内ニュース', '海外ニュース', '政治・行政', '社会問題', '事件・事故', '災害・防災', '経済・金融・株価', '健康・医療情報', '生活・暮らし・便利情報', '節約・お金の知識'],
+  'エンタメ・趣味': ['芸能・タレント', '俳優・声優', 'テレビ・ドラマ', '映画・海外映画', '音楽・新曲', 'アーティスト・歌手', 'ライブ・コンサート', 'アニメ', '漫画・コミック', '本・小説・書籍'],
+  'ゲーム・ネット': ['ゲーム・新作ゲーム', 'ゲームランキング・攻略・話題', 'SNS・インターネット', 'YouTube・動画配信', '配信者・インフルエンサー', 'ネットの流行・話題', '人気ランキング・売れ筋ランキング', '流行・トレンド', '新商品・商品ランキング', 'ファッション・美容'],
+  'スポーツ・テック': ['スポーツ全般', '野球', 'サッカー', '格闘技', 'その他のスポーツ大会・選手情報', 'テクノロジー・最新技術', 'AI・人工知能', 'スマートフォン・ガジェット', '家電・デジタル製品', '科学・研究'],
+  '自然・暮らし': ['宇宙・天文', '動物・ペット', '自然・環境', '運動・フィットネス', '食べ物・グルメ', '旅行・観光・レジャー', '面白ニュース・珍事件', '不思議な出来事・雑学', '季節の話題・行事', '世界の珍しい話題']
+};
+
 async function loadLiveContext() {
   const weatherUrl = 'https://api.open-meteo.com/v1/forecast?latitude=35.6762&longitude=139.6503&current=temperature_2m,weather_code&timezone=Asia%2FTokyo';
   const weatherResult = await Promise.allSettled([fetch(weatherUrl)]).then((results) => results[0]);
@@ -400,7 +430,7 @@ async function collectNewsDigest() {
       const data = await result.value.json();
       return (data.items || []).slice(0, 20).map((item) => ({
         title: cleanNewsText(item.title || ''),
-        description: cleanNewsText(item.description || ''),
+        description: cleanNewsDescription(item.title || '', item.description || ''),
         source: data.feed?.title || NEWS_FEEDS[index].label,
         url: item.link || '',
         publishedAt: item.pubDate || ''
@@ -427,6 +457,14 @@ async function collectNewsDigest() {
 
 function cleanNewsText(value) {
   return String(value).replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+}
+
+function cleanNewsDescription(title, description) {
+  const cleanTitle = cleanNewsText(title);
+  const cleanDescription = cleanNewsText(description);
+  if (!cleanDescription || cleanDescription === cleanTitle) return '';
+  if (cleanTitle && cleanDescription.startsWith(cleanTitle)) return cleanDescription.slice(cleanTitle.length).replace(/^\s*[-–—:：|]\s*/, '').trim();
+  return cleanDescription;
 }
 
 function classifyNews(title, description) {
@@ -475,15 +513,14 @@ function findRelatedNews(article) {
 }
 
 function isKnowledgeFollowUp(text) {
-  return /さっき|先ほど|その話|そのニュース|このニュース|続き|それって|どういうこと|もっと|詳しく|背景|関連/i.test(text);
+  return /さっき|先ほど|その話|そのニュース|このニュース|続き|それって|どういうこと|もっと|詳しく|背景|関連|掘って|深掘り|掘り下げ/i.test(text);
 }
 
 function createKnowledgeReply(text) {
   const asksForMore = isKnowledgeFollowUp(text) || /詳細|理由|もっと知りたい/i.test(text);
   const article = asksForMore && liveContext.lastDiscussedArticle ? liveContext.lastDiscussedArticle : findRelevantNews(text);
   if (!article) return null;
-  liveContext.lastDiscussedArticle = article;
-  localStorage.setItem(KNOWLEDGE_THREAD_KEY, JSON.stringify(article));
+  rememberDiscussedArticle(article);
   if (asksForMore) {
     const related = findRelatedNews(article);
     return pickReply([
@@ -497,6 +534,36 @@ function createKnowledgeReply(text) {
     `メロの情報整理室で見つけた話題だよ。${article.title}\n${article.summary}\n${article.source}の記事みたい。こういう話、少し掘ってみる？`,
     `最近の話題でいうと「${article.title}」かな。記事の説明をもとにすると${article.summary}\nニュースとして知りたい？ それとも感想を話したい？`
   ]);
+}
+
+function rememberDiscussedArticle(article) {
+  liveContext.lastDiscussedArticle = article;
+  localStorage.setItem(KNOWLEDGE_THREAD_KEY, JSON.stringify(article));
+}
+
+function handleGenreToggle() {
+  state.genreOpen = !state.genreOpen;
+  if (!state.genreOpen) state.genreGroup = null;
+  render();
+}
+
+function handleGenreGroup(group) {
+  state.genreGroup = group;
+  render();
+}
+
+function handleGenrePrompt(genre) {
+  const article = findRelevantNews(genre);
+  if (article) rememberDiscussedArticle(article);
+  const text = article
+    ? `${genre}の話題なら、「${article.title}」があるよ。\n${article.summary}\n${article.interpretation}気になる？ 深掘りしてみる？`
+    : `今日は${genre}の話をしない？ 最近気になっていることや、好きなものがあれば教えて。メロからも話題を探してみるね。`;
+  state.messages.push({ id: crypto.randomUUID(), role: 'ai', text, time: nowTime() });
+  state.genreOpen = false;
+  state.genreGroup = null;
+  save();
+  render();
+  speakText(text);
 }
 
 function load(key, fallback) {
@@ -564,13 +631,45 @@ function icon(name) {
   const icons = {
     brain: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 4.5a3 3 0 0 0-5.5 1.7A3.4 3.4 0 0 0 4.8 12a3.3 3.3 0 0 0 2.5 5.2A3 3 0 0 0 13 18V6a3 3 0 0 0-3.5-1.5Z"/><path d="M14.5 4.5a3 3 0 0 1 5.5 1.7 3.4 3.4 0 0 1-.8 5.8 3.3 3.3 0 0 1-2.5 5.2A3 3 0 0 1 11 18V6a3 3 0 0 1 3.5-1.5Z"/><path d="M8 8.5h2M14 8.5h2M7.5 13h2M14.5 13h2"/></svg>',
     send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>',
-    topic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.5 5.5L19 10l-5.5 1.5L12 17l-1.5-5.5L5 10l5.5-1.5L12 3Z"/><path d="m19 16 .6 2.4L22 19l-2.4.6L19 22l-.6-2.4L16 19l2.4-.6L19 16Z"/></svg>'
+    topic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.5 5.5L19 10l-5.5 1.5L12 17l-1.5-5.5L5 10l5.5-1.5L12 3Z"/><path d="m19 16 .6 2.4L22 19l-2.4.6L19 22l-.6-2.4L16 19l2.4-.6L19 16Z"/></svg>',
+    phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 3.5 4 5.2c-.8.5-1.1 1.5-.8 2.4 2.1 6.1 6.1 10.1 12.2 12.2.9.3 1.9 0 2.4-.8l1.7-2.6-4.1-3.2-2 1.5a13.5 13.5 0 0 1-4.7-4.7l1.5-2-3.2-4.1Z"/></svg>'
   };
   return icons[name] || '';
 }
 
 function nowTime() {
   return new Intl.DateTimeFormat('ja-JP', { hour: '2-digit', minute: '2-digit' }).format(new Date());
+}
+
+function selectJapaneseVoice() {
+  if (!('speechSynthesis' in window)) return null;
+  const voices = window.speechSynthesis.getVoices();
+  const japanese = voices.filter((voice) => voice.lang?.toLowerCase().startsWith('ja'));
+  const femaleHint = /kyoko|haruka|mizuki|sayaka|女性|female|woman/i;
+  return japanese.find((voice) => femaleHint.test(voice.name)) || japanese.find((voice) => /google|siri/i.test(voice.name)) || japanese[0] || null;
+}
+
+function speakText(text) {
+  if (!state.voiceMode || !('speechSynthesis' in window) || !text) return;
+  const utterance = new SpeechSynthesisUtterance(String(text).replace(/https?:\/\/\S+/g, '').slice(0, 520));
+  utterance.lang = 'ja-JP';
+  utterance.rate = 0.95;
+  utterance.pitch = 1.08;
+  const voice = selectJapaneseVoice();
+  if (voice) utterance.voice = voice;
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(utterance);
+}
+
+function toggleVoiceMode() {
+  if (!('speechSynthesis' in window)) return;
+  state.voiceMode = !state.voiceMode;
+  if (!state.voiceMode) {
+    window.speechSynthesis.cancel();
+  } else {
+    speakText('受話器モードをオンにしたよ。これからメロの返事を声で話すね。');
+  }
+  render();
 }
 
 function render() {
@@ -583,6 +682,7 @@ function render() {
           <div class="profile-status"><span class="status-dot"></span><span>いつでも話せるよ</span></div>
         </div>
         <div class="header-actions">
+          <button class="header-button voice-button ${state.voiceMode ? 'is-active' : ''}" id="voice-toggle" aria-label="受話器モード${state.voiceMode ? 'をオフ' : 'をオン'}" aria-pressed="${state.voiceMode}">${icon('phone')}</button>
           <button class="header-button" id="topic-button" aria-label="メロから話題を振る">${icon('topic')}</button>
           <button class="header-button" id="memory-toggle" aria-label="記憶を表示" aria-expanded="${state.memoryOpen}">${icon('brain')}</button>
         </div>
@@ -604,7 +704,10 @@ function render() {
         ${state.isTyping ? `<div class="message-row"><div class="message-avatar">m</div><div class="typing" aria-label="入力中"><span></span><span></span><span></span></div></div>` : ''}
       </section>
       <div class="composer-wrap">
-        <div class="composer-hint">${state.memories.length ? `大切なことを ${state.memories.length} 件覚えているよ` : '会話はこの端末に自動保存されます'}</div>
+        <div class="composer-hint"><span>${state.memories.length ? `大切なことを ${state.memories.length} 件覚えているよ` : '会話はこの端末に自動保存されます'}</span><button class="genre-toggle" id="genre-toggle" type="button">ジャンルから話題を選ぶ</button></div>
+        <div class="genre-panel ${state.genreOpen ? 'is-open' : ''}" aria-label="ジャンルから話題を選ぶ">
+          ${state.genreGroup ? `<div class="genre-panel-title"><button class="genre-back" id="genre-back" type="button">← 戻る</button><strong>${escapeHtml(state.genreGroup)}</strong></div><div class="genre-options">${NEWS_GENRE_GROUPS[state.genreGroup].map((genre) => `<button class="genre-option" data-genre="${escapeHtml(genre)}" type="button">${escapeHtml(genre)}</button>`).join('')}</div>` : `<p class="genre-panel-title"><strong>話したいジャンルを選んでね</strong><span>5つの分類から選べます</span></p><div class="genre-options genre-groups">${Object.keys(NEWS_GENRE_GROUPS).map((group) => `<button class="genre-option" data-genre-group="${escapeHtml(group)}" type="button">${escapeHtml(group)}<span>10ジャンル</span></button>`).join('')}</div>`}
+        </div>
         <form class="composer" id="composer">
           <button class="topic-composer-button" id="topic-composer-button" type="button" aria-label="メロから話題を振る">${icon('topic')}<span>話題</span></button>
           <button class="memory-composer-button" id="memory-composer-button" type="button" aria-label="記憶を表示">${icon('brain')}<span>記憶</span></button>
@@ -616,7 +719,13 @@ function render() {
   `;
 
   document.querySelector('#topic-button').addEventListener('click', handleTopicPrompt);
+  document.querySelector('#voice-toggle').addEventListener('click', toggleVoiceMode);
   document.querySelector('#topic-composer-button').addEventListener('click', handleTopicPrompt);
+  document.querySelector('#genre-toggle').addEventListener('click', handleGenreToggle);
+  document.querySelectorAll('[data-genre-group]').forEach((button) => button.addEventListener('click', () => handleGenreGroup(button.dataset.genreGroup)));
+  document.querySelectorAll('[data-genre]').forEach((button) => button.addEventListener('click', () => handleGenrePrompt(button.dataset.genre)));
+  document.querySelector('#genre-back')?.addEventListener('click', () => { state.genreGroup = null; render(); });
+  document.querySelectorAll('[data-quick-reply]').forEach((button) => button.addEventListener('click', () => handleQuickReply(button.dataset.quickReply)));
   const toggleMemory = () => {
     state.memoryOpen = !state.memoryOpen;
     render();
@@ -637,6 +746,7 @@ function renderMessage(message) {
       ${isUser ? '' : '<div class="message-avatar">m</div>'}
       <div class="message-stack">
         <div class="bubble ${isUser ? 'user' : 'ai'}">${escapeHtml(message.text)}</div>
+        ${!isUser && /掘ってみる？|深掘りしてみる？/.test(message.text) && liveContext.lastDiscussedArticle ? '<div class="message-actions"><button class="quick-reply-button" data-quick-reply="深掘りして">深掘りして</button><button class="quick-reply-button" data-quick-reply="その続き">その続き</button></div>' : ''}
         <div class="message-meta">${escapeHtml(message.time)}</div>
       </div>
     </div>
@@ -657,18 +767,29 @@ function handleSubmit(event) {
   render();
 
   window.setTimeout(() => {
-    state.messages.push({ id: crypto.randomUUID(), role: 'ai', text: createLocalReply(text), time: nowTime() });
+    const reply = createLocalReply(text);
+    state.messages.push({ id: crypto.randomUUID(), role: 'ai', text: reply, time: nowTime() });
     state.isTyping = false;
     save();
     render();
+    speakText(reply);
   }, 650);
+}
+
+function handleQuickReply(text) {
+  const input = document.querySelector('#message-input');
+  if (!input || state.isTyping) return;
+  input.value = text;
+  document.querySelector('#composer').requestSubmit();
 }
 
 function handleTopicPrompt() {
   if (state.isTyping) return;
-  state.messages.push({ id: crypto.randomUUID(), role: 'ai', text: createTopicPrompt(), time: nowTime() });
+  const prompt = createTopicPrompt();
+  state.messages.push({ id: crypto.randomUUID(), role: 'ai', text: prompt, time: nowTime() });
   save();
   render();
+  speakText(prompt);
 }
 
 function createTopicPrompt() {
@@ -678,6 +799,7 @@ function createTopicPrompt() {
   const newsArticles = liveContext.newsDigest?.articles || [];
   if (newsArticles.length && Math.random() < 0.2) {
     const article = newsArticles[Math.floor(Math.random() * newsArticles.length)];
+    rememberDiscussedArticle(article);
     const questions = [
       'こういう話題、気になる？',
       'このニュースについて、どう感じる？',
