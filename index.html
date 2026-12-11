@@ -195,6 +195,7 @@ button { -webkit-tap-highlight-color: transparent; }
     <script>
 const STORAGE_KEY = 'mellow-conversation-v1';
 const MEMORY_KEY = 'mellow-memories-v1';
+const KNOWLEDGE_THREAD_KEY = 'mellow-knowledge-thread-v1';
 const DB_NAME = 'mellow-history-db';
 const TOPIC_PROMPTS = [
   '今日いちばん印象に残った出来事は何だった？',
@@ -325,7 +326,8 @@ const liveContext = {
   dateLabel: new Intl.DateTimeFormat('ja-JP', { dateStyle: 'full', timeZone: 'Asia/Tokyo' }).format(new Date()),
   weather: '',
   headlines: [],
-  newsDigest: null
+  newsDigest: null,
+  lastDiscussedArticle: load(KNOWLEDGE_THREAD_KEY, null)
 };
 
 const app = document.querySelector('#app');
@@ -413,7 +415,7 @@ async function collectNewsDigest() {
     if (!article.title || seen.has(key)) return;
     seen.add(key);
     const categories = classifyNews(article.title, article.description);
-    unique.push({ ...article, categories, summary: summarizeNews(article), interpretation: createNewsInterpretation(categories) });
+    unique.push({ ...article, categories, summary: summarizeNews(article), keywords: extractNewsKeywords(article, categories), interpretation: createNewsInterpretation(categories) });
   });
   const articles = unique.slice(0, 80);
   const categoryCounts = {};
@@ -446,6 +448,55 @@ function createNewsInterpretation(categories) {
 function createDigestSummary(articles, categoryCounts) {
   const topCategories = Object.entries(categoryCounts).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([category, count]) => `${category}(${count})`);
   return articles.length ? `収集${articles.length}件。多かったジャンルは${topCategories.join('、')}。要約は記事タイトル・説明をもとにした整理です。` : 'ニュースを取得できませんでした。通常の話題を使います。';
+}
+
+function extractNewsKeywords(article, categories) {
+  const words = `${article.title} ${article.description}`.match(/[一-龠々ぁ-んァ-ヶA-Za-z0-9]{2,}/g) || [];
+  return [...new Set([...categories, ...words])].slice(0, 12);
+}
+
+function findRelevantNews(text) {
+  const articles = liveContext.newsDigest?.articles || [];
+  if (!articles.length) return null;
+  const normalized = text.toLowerCase();
+  const broadRequest = /ニュース|最新|時事|話題|流行|トレンド|世の中|何かある|面白いこと|教えて/i.test(text);
+  const scored = articles.map((article, index) => {
+    const categoryTerms = article.categories.flatMap((category) => category.split(/[・・、／/]/)).filter((term) => term.length >= 2);
+    const matched = [...new Set([...(article.keywords || []), ...categoryTerms].filter((keyword) => normalized.includes(keyword.toLowerCase())))];
+    const score = matched.length * 5 + (normalized.includes(article.categories[0]?.toLowerCase()) ? 4 : 0) + (broadRequest ? 1 : 0) - index / 1000;
+    return { article, score, matched };
+  }).filter((item) => item.score > 0 || broadRequest).sort((a, b) => b.score - a.score);
+  return scored[0]?.article || null;
+}
+
+function findRelatedNews(article) {
+  const articles = liveContext.newsDigest?.articles || [];
+  return articles.find((candidate) => candidate.title !== article.title && candidate.categories.some((category) => article.categories.includes(category))) || null;
+}
+
+function isKnowledgeFollowUp(text) {
+  return /さっき|先ほど|その話|そのニュース|このニュース|続き|それって|どういうこと|もっと|詳しく|背景|関連/i.test(text);
+}
+
+function createKnowledgeReply(text) {
+  const asksForMore = isKnowledgeFollowUp(text) || /詳細|理由|もっと知りたい/i.test(text);
+  const article = asksForMore && liveContext.lastDiscussedArticle ? liveContext.lastDiscussedArticle : findRelevantNews(text);
+  if (!article) return null;
+  liveContext.lastDiscussedArticle = article;
+  localStorage.setItem(KNOWLEDGE_THREAD_KEY, JSON.stringify(article));
+  if (asksForMore) {
+    const related = findRelatedNews(article);
+    return pickReply([
+      `さっきの「${article.title}」をもう少し整理すると、${article.summary}\n掲載元は${article.source}だよ。記事の説明から分かる範囲ではここまでで、背景まで確認したいときは元記事も見るのが安心だね。どの部分が気になった？`,
+      `関連する見方としては、${article.categories.slice(0, 2).join('・')}の話題として受け取れそう。事実として確認できるのは「${article.summary}」の部分だよ。メロの推測で決めつけず、気になる点を一緒に分けて考えようか？`,
+      related ? `さっきの話に近い記事として「${related.title}」も見つかっているよ。${related.summary}\n同じ話題を別の角度から見られそうだけど、こっちも気になる？` : `今のところ同じ話題で確認できる記事はこれだけだよ。${article.summary}\n元記事をもとに、気になる部分を一緒に整理しようか？`
+    ]);
+  }
+  return pickReply([
+    `今日の${article.categories[0] || '話題'}なら、「${article.title}」が目に入ったよ。\n${article.summary}\n${article.interpretation}気になる？`,
+    `メロの情報整理室で見つけた話題だよ。${article.title}\n${article.summary}\n${article.source}の記事みたい。こういう話、少し掘ってみる？`,
+    `最近の話題でいうと「${article.title}」かな。記事の説明をもとにすると${article.summary}\nニュースとして知りたい？ それとも感想を話したい？`
+  ]);
 }
 
 function load(key, fallback) {
@@ -701,6 +752,9 @@ function createLocalReply(text) {
     return pickReply(['うん、今日は恋人みたいに近くにいるね。今、どんな気分？', 'わかった。あなたの味方でいるよ。ぎゅっとしてほしい？ それとも話を聞こうか？', 'ここでは、少し甘えても大丈夫。メロにしてほしいことはある？']);
   }
 
+  const knowledgeReply = createKnowledgeReply(cleanText);
+  if (knowledgeReply) return knowledgeReply;
+
   const patterns = [
     { test: /おはよ|おはよう|起きた|朝/i, replies: ['おはよう。今日も会えてうれしいよ。よく眠れた？', 'おはよう、${name}。朝の調子はどう？ 無理なく始めようね。', 'おはよう。今日はどんな一日にしたい？'] },
     { test: /こんにちは|やあ|こんばんは|ただいま|帰った/i, replies: ['来てくれてうれしい。今日はどんな日だった？', 'おかえり。ここでは肩の力を抜いていいよ。', 'こんばんは。今は少しゆっくりできてる？'] },
@@ -765,6 +819,9 @@ function getRememberedName() {
 render();
 hydrateHistory();
 loadLiveContext();
+window.setInterval(() => {
+  if (!document.hidden) loadLiveContext();
+}, 15 * 60 * 1000);
 
     </script>
   </body>
