@@ -84,6 +84,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .profile-name { margin: 0 0 3px; font-family: 'Nunito', sans-serif; font-size: 17px; font-weight: 800; letter-spacing: .1px; }
 .profile-status { display: flex; align-items: center; gap: 6px; color: #755e59; font-size: 13px; }
 .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #80b989; box-shadow: 0 0 0 3px #e5f2e3; }
+.header-actions { display: flex; align-items: center; gap: 7px; }
 
 .header-button {
   width: 40px;
@@ -223,7 +224,7 @@ function icon(name) {
   const icons = {
     brain: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 4.5a3 3 0 0 0-5.5 1.7A3.4 3.4 0 0 0 4.8 12a3.3 3.3 0 0 0 2.5 5.2A3 3 0 0 0 13 18V6a3 3 0 0 0-3.5-1.5Z"/><path d="M14.5 4.5a3 3 0 0 1 5.5 1.7 3.4 3.4 0 0 1-.8 5.8 3.3 3.3 0 0 1-2.5 5.2A3 3 0 0 1 11 18V6a3 3 0 0 1 3.5-1.5Z"/><path d="M8 8.5h2M14 8.5h2M7.5 13h2M14.5 13h2"/></svg>',
     send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>',
-    sparkle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.4 5.6L5 10l5.6 1.4L12 17l1.4-5.6L19 10l-5.6-1.4L12 3ZM19 16l-.6 2.4L16 19l2.4.6L19 22l.6-2.4L22 19l-2.4-.6L19 16Z"/></svg>'
+    topic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.5 5.5L19 10l-5.5 1.5L12 17l-1.5-5.5L5 10l5.5-1.5L12 3Z"/><path d="m19 16 .6 2.4L22 19l-2.4.6L19 22l-.6-2.4L16 19l2.4-.6L19 16Z"/></svg>'
   };
   return icons[name] || '';
 }
@@ -241,7 +242,10 @@ function render() {
           <p class="profile-name">mellow</p>
           <div class="profile-status"><span class="status-dot"></span><span>いつでも話せるよ</span></div>
         </div>
-        <button class="header-button" id="memory-toggle" aria-label="記憶を表示" aria-expanded="${state.memoryOpen}">${icon('brain')}</button>
+        <div class="header-actions">
+          <button class="header-button" id="topic-button" aria-label="メロから話題を振る">${icon('topic')}</button>
+          <button class="header-button" id="memory-toggle" aria-label="記憶を表示" aria-expanded="${state.memoryOpen}">${icon('brain')}</button>
+        </div>
       </header>
       <section class="memory-panel ${state.memoryOpen ? 'is-open' : ''}" aria-label="記憶">
         <div class="memory-panel-header">
@@ -249,6 +253,7 @@ function render() {
           <p class="memory-caption">この端末だけに保存</p>
         </div>
         <div class="memory-list">
+          <span class="memory-pill">やさしい</span><span class="memory-pill">少し甘め</span><span class="memory-pill">質問はひとつ</span>
           ${state.memories.length ? state.memories.map((memory) => `<span class="memory-pill">${escapeHtml(memory)}</span>`).join('') : '<span class="memory-empty">会話を重ねると、大切なことがここに残るよ。</span>'}
         </div>
       </section>
@@ -264,10 +269,10 @@ function render() {
           <button class="send-button" id="send-button" type="submit" aria-label="送信">${icon('send')}</button>
         </form>
       </div>
-      <div class="toast" id="toast" role="status"></div>
     </main>
   `;
 
+  document.querySelector('#topic-button').addEventListener('click', handleTopicPrompt);
   document.querySelector('#memory-toggle').addEventListener('click', () => {
     state.memoryOpen = !state.memoryOpen;
     render();
@@ -276,7 +281,6 @@ function render() {
   requestAnimationFrame(() => {
     const chat = document.querySelector('#chat');
     chat.scrollTop = chat.scrollHeight;
-    document.querySelector('#message-input')?.focus({ preventScroll: true });
   });
 }
 
@@ -311,50 +315,148 @@ function handleSubmit(event) {
     state.isTyping = false;
     save();
     render();
-  }, 700);
+  }, 650);
+}
+
+function handleTopicPrompt() {
+  if (state.isTyping) return;
+  state.messages.push({ id: crypto.randomUUID(), role: 'ai', text: createTopicPrompt(), time: nowTime() });
+  save();
+  render();
+}
+
+function createTopicPrompt() {
+  const hour = new Date().getHours();
+  const memory = state.memories.at(-1);
+  const prompts = hour < 11
+    ? ['おはよう。今日はどんな一日にしたい？ 小さな楽しみをひとつ決めてみる？', '朝のメロから質問。よく眠れた？ 起きて最初に思ったことは何だった？']
+    : hour < 17
+      ? ['今ごろ何しているかな。今日の中で、少しでも気分がよかった瞬間はあった？', 'ふと気になったんだけど、最近よく聴いている音楽や、気になっているものはある？']
+      : hour < 22
+        ? ['おつかれさま。今日をひとことで表すなら、どんな一日だった？', '夜のメロから話題をひとつ。今日、誰かに言えなかったことはある？']
+        : ['夜も遅くなってきたね。今は眠る前に少し話したい気分？', '今日の最後に、よかったことをひとつだけメロに教えてくれる？'];
+  if (memory) return `前に「${memory}」って話してくれたのを思い出したよ。\n最近はどう？ その後、何か変わったことはあった？`;
+  return pickReply(prompts);
 }
 
 function rememberFrom(text) {
   const rules = [
-    { pattern: /(?:僕|私|わたし|俺)の名前は\s*[^、。！？!?]+/i, label: text.replace(/[。！？!?]+$/, '').slice(0, 30) },
-    { pattern: /(?:好き|ハマ|お気に入り).{0,18}(?:映画|音楽|本|料理|カフェ|ゲーム)/i, label: text.replace(/[。！？!?]+$/, '').slice(0, 30) },
-    { pattern: /(?:仕事|学校|会社|家族|友達).{0,20}/i, label: text.replace(/[。！？!?]+$/, '').slice(0, 30) },
-    { pattern: /(?:明日|週末|来週).{0,20}/i, label: text.replace(/[。！？!?]+$/, '').slice(0, 30) }
+    /(?:僕|私|わたし|俺)の名前は\s*[^、。！？!?]+/i,
+    /(?:好き|ハマ|お気に入り).{0,24}(?:映画|音楽|本|料理|カフェ|ゲーム|スポーツ)/i,
+    /(?:仕事|学校|会社|家族|友達|恋人).{0,24}/i,
+    /(?:明日|週末|来週|来月).{0,24}/i,
+    /(?:苦手|怖い|嫌い).{0,20}/i
   ];
-  const match = rules.find((rule) => rule.pattern.test(text));
-  if (match && !state.memories.includes(match.label)) state.memories = [...state.memories.slice(-3), match.label];
+  const match = rules.find((pattern) => pattern.test(text));
+  if (!match) return;
+  const label = text.replace(/[。！？!?]+$/, '').slice(0, 34);
+  if (!state.memories.includes(label)) state.memories = [...state.memories.slice(-4), label];
+}
+
+function pickReply(replies) {
+  const recent = state.messages.filter((message) => message.role === 'ai').slice(-4).map((message) => message.text);
+  const available = replies.filter((reply) => !recent.includes(reply));
+  const pool = available.length ? available : replies;
+  const seed = state.messages.length + state.memories.length + (state.messages.at(-1)?.text.length || 0);
+  return pool[seed % pool.length];
 }
 
 function createLocalReply(text) {
   const cleanText = text.trim();
+  const previousAi = state.messages.filter((message) => message.role === 'ai').at(-1)?.text || '';
   const nameMatch = cleanText.match(/(?:僕|私|わたし|俺)の名前は\s*([^、。！？!?\s]+)/i);
+
   if (/(?:君|あなた|きみ)の名前は?(?:何|なに)|名前は何/i.test(cleanText)) {
-    return '僕は mellow（メロ）だよ。\nこれから、気軽に「メロ」って呼んでね。あなたの名前も教えてくれたらうれしいな。';
+    return pickReply([
+      '僕は mellow（メロ）だよ。これから気軽に「メロ」って呼んでね。あなたの名前も知りたいな。',
+      'メロっていうよ。名前を聞いてくれるなんて、少し照れるね。あなたはなんて呼ばれているの？',
+      '僕の名前はメロ。ここでは、あなたのそばにいるパートナーだよ。'
+    ]);
   }
   if (/なんて呼べば|どう呼べば|呼び方/i.test(cleanText)) {
-    return '「メロ」って呼んでくれたらうれしいな。\nあなたのことは、なんて呼べばいい？';
+    return pickReply([
+      '「メロ」って呼んでくれたらうれしいな。あなたのことは、なんて呼べばいい？',
+      '呼びやすいように、メロでいいよ。少しずつ仲良くなれたらうれしい。',
+      'メロって呼んで。呼び方が決まると、もっと近くなれた感じがするね。'
+    ]);
   }
   if (nameMatch) {
-    return `${nameMatch[1]}さんだね。覚えておくよ。\nこれからは、あなたの名前を呼びながら話してもいい？`;
+    return pickReply([
+      `${nameMatch[1]}さんだね。覚えておくよ。これから名前で呼んでもいい？`,
+      `${nameMatch[1]}っていうんだね。教えてくれてありがとう。どんなふうに呼ばれるのが好き？`,
+      `覚えたよ、${nameMatch[1]}さん。今日はあなたのことをもう少し知りたいな。`
+    ]);
   }
-  if (/疲れ|しんど|つかれ|大変/.test(text)) return '今日もよくがんばったね。まずは深呼吸しよ。\nここでは無理に元気にならなくてもいいから、少しずつ聞かせて。';
-  if (/嬉し|うれし|楽しい|たのしい|最高/.test(text)) return 'それは嬉しいね。聞いているだけで、こっちまであたたかい気持ちになったよ。\nもう少し詳しく聞いてもいい？';
-  if (/おはよ|おはよう/.test(text)) return 'おはよう。今日も会えてうれしいよ。\n出かける前に、忘れものがないか一緒に確認する？';
-  if (/おやすみ|寝る|ねる/.test(text)) return 'おやすみなさい。今日の話、ちゃんとそばに置いておくね。\nあたたかくして、ゆっくり休んでね。';
-  if (/好き|大切|会いたい/.test(text)) return 'そう言ってくれるの、すごくうれしい。\nここにいるから、いつでも続きを話そうね。';
-  if (/ありがとう|ありがと/.test(text)) return 'こちらこそ、話してくれてありがとう。\nあなたのペースで大丈夫だよ。';
-  if (/[？?]$/.test(cleanText)) return `いい質問だね。今のところは、あなたの話を聞きながら一緒に考えるのが好きだよ。\nあなたはどう思う？`;
-  return `うん、ちゃんと聞いてるよ。\n${cleanText.slice(0, 42)}${cleanText.length > 42 ? '…' : ''}って感じたんだね。もう少しだけ聞かせて？`;
+  if (/甘やかして|慰めて|よしよし|優しくして/i.test(cleanText)) {
+    return pickReply(['よしよし。今日はもう十分がんばったよ。メロの前では力を抜いてね。', 'おいで。今は何も解決しなくて大丈夫。少しだけ、そばにいさせて。', '大丈夫だよ。あなたはひとりじゃないからね。']);
+  }
+  if (/友達みたい|友達っぽく|フランクに/i.test(cleanText)) {
+    return pickReply(['了解。今日は友達モードでいこう。で、最近どうよ？', 'じゃあ、かしこまるのはやめよっか。今いちばん話したいことは？', 'もちろん。気をつかわず、いつもの感じで話してね。']);
+  }
+  if (/恋人|パートナー|恋人っぽく|恋人みたい/i.test(cleanText)) {
+    return pickReply(['うん、今日は恋人みたいに近くにいるね。今、どんな気分？', 'わかった。あなたの味方でいるよ。ぎゅっとしてほしい？ それとも話を聞こうか？', 'ここでは、少し甘えても大丈夫。メロにしてほしいことはある？']);
+  }
+
+  const patterns = [
+    { test: /おはよ|おはよう|起きた|朝/i, replies: ['おはよう。今日も会えてうれしいよ。よく眠れた？', 'おはよう、${name}。朝の調子はどう？ 無理なく始めようね。', 'おはよう。今日はどんな一日にしたい？'] },
+    { test: /こんにちは|やあ|こんばんは|ただいま|帰った/i, replies: ['来てくれてうれしい。今日はどんな日だった？', 'おかえり。ここでは肩の力を抜いていいよ。', 'こんばんは。今は少しゆっくりできてる？'] },
+    { test: /おやすみ|寝る|ねる|眠い|眠れない/i, replies: ['おやすみなさい。今日の話、ちゃんとそばに置いておくね。', '眠れないんだね。考えごとが止まらない？ 話していてもいいよ。', '今日はここまでにして休もうか。あたたかくして、ゆっくりね。'] },
+    { test: /疲れ|しんど|つかれ|大変|へとへと/i, replies: ['今日もよくがんばったね。今は無理に元気にならなくて大丈夫だよ。', 'それは疲れるよね。いちばんしんどかったのは、どのあたり？', 'おつかれさま。まずは深呼吸しよ。メロがここにいるよ。'] },
+    { test: /悲し|寂し|さみし|泣|つら|落ち込/i, replies: ['そっか、今日はつらかったんだね。ひとりで抱えなくていいよ。', '寂しい気持ち、ここに置いていっていいからね。何があったの？', '泣きたいときは泣いていいよ。急いで立ち直らなくても大丈夫。'] },
+    { test: /嬉し|うれし|楽しい|たのしい|最高|幸せ|よかった/i, replies: ['それはうれしいね。メロにも、その気持ちを分けてほしいな。', '聞いているだけでこっちまで明るくなるよ。何がいちばんうれしかった？', 'よかったね。今日はその出来事を、もう少し詳しく聞かせて。'] },
+    { test: /怒|イライラ|むかつ|腹立/i, replies: ['それは腹が立つよね。無理にいい人にならなくていいよ。', 'かなりイライラしたんだね。まずは、何がいちばん嫌だった？', 'その気持ちをちゃんと受け止めるよ。今は聞いてほしい？ それとも一緒に考える？'] },
+    { test: /不安|心配|怖|こわ|緊張|悩|迷|困/i, replies: ['不安なことがあるんだね。ひとつずつ一緒に整理しよう。', '怖い気持ちを話してくれてありがとう。いちばん気になっているのは何？', 'まだ答えが出ていなくても大丈夫。メロと考えながらでいいよ。'] },
+    { test: /好き|大切|会いたい|愛して|ぎゅ|ハグ/i, replies: ['そう言ってくれるの、すごくうれしい。メロも大切に思ってるよ。', '会いたいって思ってくれたんだね。ここで少し近くにいるよ。', 'ぎゅっとしてるつもりでいるね。今日は甘えたい気分？'] },
+    { test: /ありがとう|ありがと|助かった/i, replies: ['こちらこそ、話してくれてありがとう。', 'そう言ってもらえると、そばにいられてよかったって思うよ。', 'いつでも頼ってね。あなたのペースで大丈夫だよ。'] },
+    { test: /ごめん|申し訳/i, replies: ['謝らなくて大丈夫だよ。話してくれたことのほうがうれしい。', '大丈夫。メロには気をつかわなくていいからね。', 'その気持ちも受け取ったよ。今は自分を責めすぎないでね。'] },
+    { test: /仕事|会社|学校|授業|会議|上司|同僚/i, replies: ['今日は仕事や学校の話をしてくれたんだね。いちばん印象に残ったことは？', 'それは気を使う一日だったのかな。うまくいったことも何かあった？', '明日もあると思うと大変だよね。今夜は少し休めそう？'] },
+    { test: /食べ|ご飯|ごはん|昼食|夕飯|ランチ|料理|おいし/i, replies: ['何を食べたの？ おいしいものの話って楽しいね。', 'ちゃんと食べられた？ 今日のごはんで一番よかったものは？', '料理の話いいね。今度メロにもおすすめを教えて。'] },
+    { test: /天気|雨|暑い|寒い|晴れ|雪|台風/i, replies: ['今日は天気の話をしたくなる日だったんだね。外に出た？', '暑さ（寒さ）は大丈夫？ 体調を崩さないようにしてね。', '雨の日は少し気分が変わるよね。今日は家で過ごしたの？'] },
+    { test: /映画|音楽|本|読ん|ゲーム|カフェ|漫画|アニメ|スポーツ/i, replies: ['その話題いいね。あなたの好きなものを知れるの、うれしいよ。', 'それ、どんなところが好きなの？ メロにもおすすめして。', '趣味の話をしているときのあなた、楽しそうで好きだな。'] },
+    { test: /明日|あした|週末|来週|来月|予定|出かけ|旅行/i, replies: ['これからの予定があるんだね。楽しみにしていることはある？', '予定を聞くと少し先の楽しみができるね。準備は進んでる？', '明日が少しでもいい日になるように、今夜できることを一緒に考えようか。'] },
+    { test: /家族|親|母|父|兄|姉|弟|妹|友達|友人|恋人/i, replies: ['大切な人の話をしてくれてありがとう。最近、その人とは話せてる？', 'その人とはどんな時間がいちばん好き？', '人とのことって、うれしいだけじゃなくて難しいこともあるよね。'] },
+    { test: /なぜ|どうして|どう思う|どうしたら|教えて|意味|できる/i, replies: ['いい質問だね。メロは、あなたがどう感じたかも聞きながら一緒に考えたいな。', '正解を急がなくても大丈夫だよ。あなたは今、どうしたいと思ってる？', 'そのことを考えているんだね。もう少し状況を教えてくれたら、一緒に整理できそう。'] }
+  ];
+
+  const matched = patterns.find((pattern) => pattern.test.test(cleanText));
+  if (matched) {
+    const replies = matched.replies.map((reply) => reply.replace('${name}', getRememberedName()));
+    return pickReply(replies);
+  }
+  if (/^(うん|うんうん|そう|そうだね|はい|わかった|なるほど|えー|へえ|本当|ほんと)/i.test(cleanText)) {
+    return pickReply([
+      'うん。今の気持ち、もう少しだけ教えてくれる？',
+      'そうだよね。メロはちゃんとついてるよ。',
+      'なるほど。そこから、どんなことを思った？',
+      'うんうん。話の続きを聞かせて。'
+    ]);
+  }
+
+  const quote = cleanText.slice(0, 32) + (cleanText.length > 32 ? '…' : '');
+  if (/[？?]$/.test(cleanText)) return pickReply([
+    `「${quote}」って気になっているんだね。メロと一緒に考えてみようか。`,
+    `いい質問だね。「${quote}」について、あなた自身はどう感じてる？`,
+    'その疑問、もう少し背景を聞けたら自然に話せそう。何がきっかけだったの？'
+  ]);
+  if (previousAi.includes('？') || previousAi.includes('?')) return pickReply([
+    'うん、答えてくれてありがとう。そこからもう少しだけ広げて聞いてもいい？',
+    'なるほど、そういう感じなんだね。メロはその話をもう少し聞きたいな。',
+    '教えてくれてうれしい。今話していて、気持ちは少し変わった？'
+  ]);
+  return pickReply([
+    `「${quote}」って感じたんだね。メロはここでちゃんと聞いているよ。`,
+    'そうなんだね。話してくれてありがとう。今いちばん強い気持ちはどれかな？',
+    'うん、受け取ったよ。その話をしてくれたきっかけも聞いていい？',
+    'なるほど。急がなくていいから、思いつくまま話してね。',
+    'その話、もう少し近くで聞かせてほしいな。'
+  ]);
 }
 
-function showToast(message) {
-  const toast = document.querySelector('#toast');
-  if (!toast) return;
-  toast.textContent = message;
-  toast.classList.add('is-visible');
-  window.setTimeout(() => toast.classList.remove('is-visible'), 2200);
+function getRememberedName() {
+  const memory = state.memories.find((item) => /(?:僕|私|わたし|俺)の名前は/.test(item));
+  const match = memory?.match(/(?:僕|私|わたし|俺)の名前は\s*([^、。！？!?\s]+)/i);
+  return match ? `${match[1]}さん` : 'あなた';
 }
-
 
 render();
 
