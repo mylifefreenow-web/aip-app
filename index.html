@@ -9,16 +9,17 @@
     <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNlOGEwODEiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2M4Nzg2OSIgLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTMyIiBmaWxsPSIjZmZmOGYxIiAvPgogIDxwYXRoIGQ9Ik0xMTYgMTUwYzAtMjggMjItNTAgNTAtNTBoMTgwYzI4IDAgNTAgMjIgNTAgNTB2MTQyYzAgMjgtMjIgNTAtNTAgNTBIMjQ1bC04MiA3MHYtNzBoLTdjLTIyIDAtNDAtMTgtNDAtNDBWMTUwWiIgZmlsbD0idXJsKCNnKSIgLz4KICA8Y2lyY2xlIGN4PSIyMTEiIGN5PSIyMTgiIHI9IjE5IiBmaWxsPSIjZmZmOGYxIiAvPgogIDxjaXJjbGUgY3g9IjMwMSIgY3k9IjIxOCIgcj0iMTkiIGZpbGw9IiNmZmY4ZjEiIC8+CiAgPHBhdGggZD0iTTIwNSAyNzNjMjcgMjIgNjUgMjIgOTIgMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmOGYxIiBzdHJva2Utd2lkdGg9IjE0IiBzdHJva2UtbGluZWNhcD0icm91bmQiIC8+Cjwvc3ZnPgo=" type="image/svg+xml" />
     <title>mellow — AIパートナー</title>
     <style>
+
 :root {
   color-scheme: light;
   font-family: 'Kosugi Maru', 'Hiragino Kaku Gothic ProN', sans-serif;
   --ink: #4c3d3c;
   --muted: #9b8580;
   --line: rgba(112, 78, 69, 0.1);
-  --paper: #fff8f1;
-  --paper-deep: #f6e9df;
-  --coral: #d98f75;
-  --coral-deep: #c77967;
+  --paper: #f7f9fa;
+  --paper-deep: #eef2f3;
+  --coral: #06c755;
+  --coral-deep: #05a947;
   --coral-soft: #f7ddd0;
   --white: #ffffff;
   --shadow: 0 20px 50px rgba(125, 82, 67, 0.14);
@@ -27,9 +28,10 @@
 * { box-sizing: border-box; }
 html, body, #app { min-height: 100%; margin: 0; }
 body {
-  background: #f2e8e0;
+  background: #dfe7e9;
   color: var(--ink);
   font-size: 16px;
+  font-weight: 600;
   -webkit-font-smoothing: antialiased;
 }
 button, input { font: inherit; }
@@ -59,7 +61,7 @@ button { -webkit-tap-highlight-color: transparent; }
   display: flex;
   align-items: center;
   gap: 12px;
-  background: rgba(255, 248, 241, 0.9);
+  background: rgba(255, 255, 255, 0.96);
   border-bottom: 1px solid rgba(112, 78, 69, 0.07);
   backdrop-filter: blur(18px);
 }
@@ -72,8 +74,8 @@ button { -webkit-tap-highlight-color: transparent; }
   place-items: center;
   border-radius: 17px;
   color: var(--white);
-  background: linear-gradient(145deg, #efb094, #c87869);
-  box-shadow: 0 7px 16px rgba(200, 120, 105, .22);
+  background: linear-gradient(145deg, #18d66a, #06b94f);
+  box-shadow: 0 7px 16px rgba(6, 199, 85, .22);
   font-family: 'Nunito', sans-serif;
   font-size: 19px;
   font-weight: 800;
@@ -94,7 +96,7 @@ button { -webkit-tap-highlight-color: transparent; }
   display: grid;
   place-items: center;
   color: var(--coral-deep);
-  background: rgba(217, 143, 117, .1);
+  background: rgba(6, 199, 85, .1);
   cursor: pointer;
   transition: transform .18s ease, background .18s ease;
 }
@@ -117,11 +119,19 @@ button { -webkit-tap-highlight-color: transparent; }
 .memory-list { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 11px; }
 .memory-pill { padding: 7px 10px; border-radius: 999px; background: rgba(255,255,255,.75); color: #6d514b; font-size: 13px; }
 .memory-empty { color: #806963; font-size: 13px; }
+.news-digest { margin-top: 16px; padding-top: 13px; border-top: 1px solid rgba(217, 143, 117, .18); }
+.news-summary { margin: 6px 0 10px; color: #806963; font-size: 12px; line-height: 1.6; }
+.news-item { padding: 9px 0; border-top: 1px solid rgba(112, 78, 69, .08); font-size: 12px; line-height: 1.55; }
+.news-category { color: var(--coral-deep); font-size: 11px; }
+.news-item p { margin: 4px 0; color: #6f5a54; }
+.news-item small { color: #9b8580; font-size: 11px; }
+.news-item a { color: var(--coral-deep); text-decoration: none; }
 
 .chat {
   flex: 1;
   overflow-y: auto;
   padding: 14px 17px 160px;
+  background: #eef3f4;
   scroll-behavior: smooth;
 }
 .date-divider { display: flex; align-items: center; gap: 12px; margin: 2px 0 23px; color: #806963; font-size: 12px; letter-spacing: .12em; }
@@ -129,12 +139,12 @@ button { -webkit-tap-highlight-color: transparent; }
 
 .message-row { display: flex; gap: 9px; margin: 0 0 15px; align-items: flex-end; animation: message-in .32s cubic-bezier(.2,.8,.2,1) both; }
 .message-row.user { justify-content: flex-end; }
-.message-avatar { width: 30px; height: 30px; flex: 0 0 30px; border-radius: 11px; display: grid; place-items: center; color: white; background: #e3a087; font: 800 12px 'Nunito', sans-serif; }
+.message-avatar { width: 30px; height: 30px; flex: 0 0 30px; border-radius: 11px; display: grid; place-items: center; color: white; background: #06c755; font: 800 12px 'Nunito', sans-serif; }
 .message-stack { max-width: min(78%, 420px); }
 .message-row.user .message-stack { display: flex; flex-direction: column; align-items: flex-end; }
-.bubble { padding: 13px 16px; line-height: 1.78; font-size: 16px; letter-spacing: .01em; white-space: pre-wrap; overflow-wrap: anywhere; }
-.bubble.ai { border-radius: 4px 18px 18px 18px; background: var(--white); box-shadow: 0 5px 18px rgba(126, 83, 68, .06); }
-.bubble.user { border-radius: 18px 4px 18px 18px; color: var(--white); background: linear-gradient(145deg, #dfa083, #d28470); box-shadow: 0 6px 14px rgba(201, 120, 101, .15); }
+.bubble { padding: 12px 15px; line-height: 1.72; font-size: 16px; font-weight: 700; letter-spacing: .01em; white-space: pre-wrap; overflow-wrap: anywhere; }
+.bubble.ai { border-radius: 4px 18px 18px 18px; background: var(--white); box-shadow: 0 2px 5px rgba(65, 86, 91, .12); }
+.bubble.user { border-radius: 18px 4px 18px 18px; color: var(--white); background: #06c755; box-shadow: 0 2px 5px rgba(6, 140, 65, .2); }
 .message-meta { margin-top: 5px; color: #806963; font: 12px 'Nunito', sans-serif; letter-spacing: .02em; }
 .message-row.user .message-meta { padding-right: 2px; }
 
@@ -152,12 +162,12 @@ button { -webkit-tap-highlight-color: transparent; }
   max-width: 680px;
   margin: 0 auto;
   padding: 10px 15px calc(11px + env(safe-area-inset-bottom));
-  background: linear-gradient(to top, var(--paper) 76%, rgba(255, 248, 241, 0));
+  background: linear-gradient(to top, var(--paper) 76%, rgba(247, 249, 250, 0));
   z-index: 4;
 }
 .composer-hint { padding: 0 10px 7px; color: #806963; font-size: 12px; }
-.composer { display: flex; align-items: center; gap: 9px; padding: 7px 7px 7px 14px; border: 1px solid rgba(217, 143, 117, .18); border-radius: 21px; background: rgba(255,255,255,.92); box-shadow: 0 10px 24px rgba(125, 82, 67, .12); }
-.composer input { min-width: 0; flex: 1; border: 0; outline: 0; color: var(--ink); background: transparent; font-size: 16px; }
+.composer { display: flex; align-items: center; gap: 9px; padding: 7px 7px 7px 14px; border: 1px solid #d7e0e2; border-radius: 21px; background: #fff; box-shadow: 0 4px 14px rgba(65, 86, 91, .13); }
+.composer input { min-width: 0; flex: 1; border: 0; outline: 0; color: var(--ink); background: transparent; font-size: 16px; font-weight: 700; }
 .composer input::placeholder { color: #bea9a1; }
 .send-button { width: 38px; height: 38px; flex: 0 0 38px; border: 0; border-radius: 14px; display: grid; place-items: center; color: white; background: var(--coral); cursor: pointer; transition: transform .18s ease, background .18s ease; }
 .send-button:hover { background: var(--coral-deep); }
@@ -175,7 +185,6 @@ button { -webkit-tap-highlight-color: transparent; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
-
     </style>
   </head>
   <body>
@@ -183,6 +192,115 @@ button { -webkit-tap-highlight-color: transparent; }
     <script>
 const STORAGE_KEY = 'mellow-conversation-v1';
 const MEMORY_KEY = 'mellow-memories-v1';
+const DB_NAME = 'mellow-history-db';
+const TOPIC_PROMPTS = [
+  '今日いちばん印象に残った出来事は何だった？',
+  '今の気分を色で表すなら、何色に近い？',
+  '最近、少しだけうれしかったことを教えて？',
+  '今日見かけたもので、なぜか気になったものはあった？',
+  '今いる場所で、いちばん落ち着くところはどこ？',
+  '最近買ってよかったものってある？',
+  '今日の自分に点数をつけるなら何点？',
+  '最近、時間が早く感じた瞬間はあった？',
+  '今、窓の外はどんな景色？',
+  '今日は誰かと話した？ どんな話をしたの？',
+  '最近、つい笑ってしまったことはある？',
+  '今すぐ小さなごほうびを選ぶなら何がいい？',
+  '今日の天気、気分に少し影響した？',
+  '最近、気になっている場所はある？',
+  '今週の中で、いちばん楽しみなことは何？',
+  '最近「これ好きだな」と思った瞬間は？',
+  '今日はちゃんと休憩できた？',
+  '今の自分にひとこと声をかけるなら何て言う？',
+  '最近、誰かにありがとうと言いたいことはある？',
+  '今、温かい飲み物と冷たい飲み物ならどっちがいい？',
+  '朝起きて最初に考えたことは何だった？',
+  '今日の夜、眠る前にしたいことはある？',
+  '最近よく聴いている曲や音はある？',
+  '何度でも見たくなる映画や作品はある？',
+  '最近読んだもの、見たものの中でおすすめは？',
+  '好きな香りはある？',
+  '落ち込んだときに少し元気になれるものは何？',
+  '好きな季節と、その理由を教えて？',
+  '旅行するなら、海と山どっちに行きたい？',
+  '明日、ひとつだけ予定を自由に変えられるなら？',
+  '休日は外に出たい派？ 家で過ごしたい派？',
+  '最近食べておいしかったものは何？',
+  '今食べたいものをひとつ挙げるなら？',
+  '得意料理や、いつか作ってみたい料理はある？',
+  'コンビニでつい買ってしまうものは？',
+  '甘いものとしょっぱいもの、今はどっちの気分？',
+  '一緒にカフェへ行くなら、どんな店がいい？',
+  '好きな動物は？ その動物のどこが好き？',
+  'ペットを飼うなら、どんな名前をつけたい？',
+  '子どものころ好きだった遊びは何？',
+  '最近ハマっていることはある？',
+  'ゲームの世界に行けるなら、どんな世界がいい？',
+  '一日だけ別の仕事をするなら何をしてみたい？',
+  '自分の好きなところをひとつ挙げるなら？',
+  '人からよく褒められるところはどこ？',
+  '苦手だけど、少しできるようになりたいことは？',
+  '最近がんばっていることは何？',
+  '今後やってみたい小さな挑戦はある？',
+  '予定のない一日があったら、何をして過ごす？',
+  '今月中に楽しみにしていることはある？',
+  '明日の自分に準備してあげたいことは？',
+  '将来住んでみたい場所はある？',
+  '理想の部屋はどんな雰囲気？',
+  '朝型と夜型なら、どちらに近い？',
+  '一日の中で好きな時間帯はいつ？',
+  '疲れた日に、誰かにしてほしいことは？',
+  '今は話を聞いてほしい？ それとも楽しい話がしたい？',
+  '最近、無理して笑ったことはあった？',
+  'いま心配していることを一つだけ話せる？',
+  '最近、自分をほめてあげたいことは？',
+  '誰にも言っていない小さな楽しみはある？',
+  '今の気持ちを天気に例えるなら？',
+  '今日は何を一番がんばった？',
+  '今、少しだけ寂しい？ それとも落ち着いている？',
+  'うれしいことがあったとき、誰に伝えたくなる？',
+  '最近、心に残った言葉はある？',
+  '忘れられない一日はある？',
+  '今までで一番笑った出来事は？',
+  '子どものころの夢は何だった？',
+  '大人になって変わったと思うことは？',
+  '昔の自分に会えたら、何を伝える？',
+  '今の自分が大切にしたいものは何？',
+  'あなたにとって安心できる場所はどこ？',
+  '友達と恋人、どちらのように話すのが今は心地いい？',
+  'メロにしてほしいことはある？',
+  'メロと一緒に出かけるなら、最初にどこへ行く？',
+  'ふたりで見るなら、どんな映画がいい？',
+  'ふたりだけの合言葉を作るなら何がいい？',
+  'メロに呼ばれたい呼び方はある？',
+  '今日は甘えたい気分？ それとも甘やかしたい気分？',
+  'メロに聞いてみたいことはある？',
+  'メロが隣にいたら、何を一緒にする？',
+  'ふたりで小さなお店を開くなら、何のお店がいい？',
+  '一緒に暮らすなら、どんな部屋がいい？',
+  'メロに似合う服を選ぶならどんな服？',
+  '一緒に見る夕焼けと夜景、どちらが好き？',
+  'ふたりで作るなら、どんな思い出を作りたい？',
+  '今日はメロにどんなふうにそばにいてほしい？',
+  '二択を出すね。海と山、直感ではどっち？',
+  '今日の気分を10点満点で教えて？',
+  'しりとりをするなら、最初の言葉は何にする？',
+  '今から3つだけ質問してもいい？',
+  'お互いに秘密をひとつずつ話すなら、何を話す？',
+  'もし一日だけ透明人間になれたら何をする？',
+  'もし宝くじが当たったら、最初に何を買う？',
+  'どこでもドアがあったら、今どこへ行く？',
+  '一週間休みがあったら、どう過ごしたい？',
+  '時間を戻せるなら、どの日に戻りたい？',
+  '好きな世界に一日だけ入れるなら、どの作品がいい？',
+  '今夜見る夢を選べるなら、どんな夢がいい？',
+  '自分を動物に例えるなら何だと思う？',
+  '人生を映画にするなら、タイトルは何にする？',
+  '今日の一日を絵文字3つで表すなら？',
+  '今の気持ちを短い歌にすると、どんな歌詞になる？',
+  '明日ひとつだけ魔法が使えるなら、何をする？',
+  'メロにニックネームをつけるなら、何がいい？'
+];
 
 const initialMessages = [
   {
@@ -200,7 +318,132 @@ const state = {
   isTyping: false
 };
 
+const liveContext = {
+  dateLabel: new Intl.DateTimeFormat('ja-JP', { dateStyle: 'full', timeZone: 'Asia/Tokyo' }).format(new Date()),
+  weather: '',
+  headlines: [],
+  newsDigest: null
+};
+
 const app = document.querySelector('#app');
+
+const weatherLabels = {
+  0: '快晴', 1: 'ほぼ晴れ', 2: '一部くもり', 3: 'くもり', 45: '霧', 48: '霧',
+  51: '弱い霧雨', 53: '霧雨', 55: '強い霧雨', 61: '弱い雨', 63: '雨', 65: '強い雨',
+  71: '弱い雪', 73: '雪', 75: '強い雪', 80: 'にわか雨', 81: '雨', 82: '強いにわか雨',
+  95: '雷雨', 96: '雷雨とひょう', 99: '強い雷雨'
+};
+
+const NEWS_FEEDS = [
+  { label: 'NHKニュース', query: 'https%3A%2F%2Fwww3.nhk.or.jp%2Frss%2Fnews%2Fcat0.xml' },
+  { label: '国内・社会', query: 'https%3A%2F%2Fnews.google.com%2Frss%2Fsearch%3Fq%3D日本%2Bニュース%26hl%3Dja%26gl%3DJP%26ceid%3DJP%3Aja' },
+  { label: 'エンタメ・趣味', query: 'https%3A%2F%2Fnews.google.com%2Frss%2Fsearch%3Fq%3D芸能%2BOR%2Bゲーム%2BOR%2B音楽%2BOR%2Bアニメ%26hl%3Dja%26gl%3DJP%26ceid%3DJP%3Aja' },
+  { label: 'テック・科学', query: 'https%3A%2F%2Fnews.google.com%2Frss%2Fsearch%3Fq%3DAI%2BOR%2Bテクノロジー%2BOR%2B科学%26hl%3Dja%26gl%3DJP%26ceid%3DJP%3Aja' },
+  { label: 'スポーツ・生活', query: 'https%3A%2F%2Fnews.google.com%2Frss%2Fsearch%3Fq%3Dスポーツ%2BOR%2B旅行%2BOR%2Bグルメ%26hl%3Dja%26gl%3DJP%26ceid%3DJP%3Aja' }
+];
+
+const NEWS_GENRES = {
+  '国内ニュース': ['日本', '国内', '東京', '地方', '自治体'], '海外ニュース': ['海外', '国際', '米国', '中国', '欧州', '韓国'],
+  '政治・行政': ['政治', '政府', '国会', '首相', '選挙', '行政', '省庁'], '社会問題': ['社会', '少子化', '人権', '格差', '問題'],
+  '事件・事故': ['事件', '事故', '逮捕', '死亡', '火災', '交通'], '災害・防災': ['地震', '台風', '大雨', '洪水', '警報', '防災', '災害'],
+  '経済・金融・株価': ['経済', '金融', '株価', '市場', '円', '企業', '景気'], '芸能・タレント': ['芸能', 'タレント', '芸能人', 'アイドル'],
+  '俳優・声優': ['俳優', '女優', '声優', '俳優'], 'テレビ・ドラマ': ['テレビ', 'ドラマ', '番組', '放送'],
+  '映画・海外映画': ['映画', '洋画', '邦画', '上映'], '音楽・新曲': ['音楽', '新曲', '楽曲', 'アルバム'],
+  'アーティスト・歌手': ['歌手', 'アーティスト', 'バンド', 'シンガー'], 'ライブ・コンサート': ['ライブ', 'コンサート', '公演', 'ツアー'],
+  'ゲーム・新作ゲーム': ['ゲーム', '新作', '発売', 'Nintendo', 'PlayStation', 'Xbox'], 'ゲームランキング・攻略・話題': ['攻略', 'ランキング', 'eスポーツ', 'プレイ'],
+  'アニメ': ['アニメ', 'アニメーション'], '漫画・コミック': ['漫画', 'マンガ', 'コミック'],
+  'スポーツ全般': ['スポーツ', '大会', '選手', '優勝'], '野球': ['野球', 'プロ野球', '甲子園', 'ホームラン'],
+  'サッカー': ['サッカー', 'Jリーグ', 'ワールドカップ', 'ゴール'], '格闘技': ['格闘技', 'ボクシング', '柔道', 'プロレス'],
+  'その他のスポーツ大会・選手情報': ['テニス', 'バスケ', 'ゴルフ', '陸上', '水泳', 'フィギュア'], 'テクノロジー・最新技術': ['技術', 'テクノロジー', '半導体', 'ロボット'],
+  'AI・人工知能': ['AI', '人工知能', '生成AI', 'ChatGPT', '機械学習'], 'スマートフォン・ガジェット': ['スマホ', 'iPhone', 'Android', 'ガジェット'],
+  '家電・デジタル製品': ['家電', '製品', 'カメラ', 'イヤホン', 'パソコン'], 'SNS・インターネット': ['SNS', 'インターネット', 'X', 'Instagram', 'TikTok'],
+  'YouTube・動画配信': ['YouTube', '動画配信', 'Netflix', '配信サービス'], '配信者・インフルエンサー': ['配信者', 'インフルエンサー', 'VTuber'],
+  'ネットの流行・話題': ['ネット', 'バズ', '話題', '炎上', 'ミーム'], '本・小説・書籍': ['本', '小説', '書籍', '作家', '文学'],
+  '食べ物・グルメ': ['グルメ', '食', '料理', 'レストラン', 'スイーツ'], '新商品・商品ランキング': ['新商品', '新発売', '商品', '売れ筋'],
+  'ファッション・美容': ['ファッション', '美容', 'コスメ', '服', 'メイク'], '健康・医療情報': ['健康', '医療', '病院', '治療', '感染'],
+  '運動・フィットネス': ['運動', '筋トレ', 'フィットネス', 'トレーニング'], '生活・暮らし・便利情報': ['暮らし', '生活', '便利', '家事', '住まい'],
+  '節約・お金の知識': ['節約', 'お金', '家計', '節税', 'ポイント'], '旅行・観光・レジャー': ['旅行', '観光', 'レジャー', 'ホテル', '温泉'],
+  '科学・研究': ['科学', '研究', '実験', '発見', '論文'], '宇宙・天文': ['宇宙', '天文', 'NASA', '月', '惑星'],
+  '動物・ペット': ['動物', 'ペット', '犬', '猫', '水族館'], '自然・環境': ['自然', '環境', '気候', '温暖化', '生態系'],
+  '面白ニュース・珍事件': ['珍事件', '面白', 'ユニーク', '驚き'], '不思議な出来事・雑学': ['不思議', '雑学', '豆知識', '謎'],
+  '人気ランキング・売れ筋ランキング': ['ランキング', '人気', '売れ筋', 'トップ'], '流行・トレンド': ['トレンド', '流行', 'ブーム'],
+  '季節の話題・行事': ['季節', '行事', '祭り', 'イベント', '年末', '春'], '世界の珍しい話題': ['世界', '珍しい', '海外の話題', 'ギネス']
+};
+
+async function loadLiveContext() {
+  const weatherUrl = 'https://api.open-meteo.com/v1/forecast?latitude=35.6762&longitude=139.6503&current=temperature_2m,weather_code&timezone=Asia%2FTokyo';
+  const weatherResult = await Promise.allSettled([fetch(weatherUrl)]).then((results) => results[0]);
+  try {
+    if (weatherResult.status === 'fulfilled' && weatherResult.value.ok) {
+      const data = await weatherResult.value.json();
+      const current = data.current;
+      if (current) liveContext.weather = `${weatherLabels[current.weather_code] || '天気情報あり'}・${Math.round(current.temperature_2m)}℃`;
+    }
+  } catch { /* fallback to ordinary topics */ }
+  liveContext.newsDigest = await collectNewsDigest();
+  liveContext.headlines = liveContext.newsDigest.articles.slice(0, 5).map((article) => article.title);
+  render();
+}
+
+async function collectNewsDigest() {
+  const cached = load('mellow-news-digest-v1', null);
+  if (cached && Date.now() - cached.updatedAt < 15 * 60 * 1000) return cached;
+  const results = await Promise.allSettled(NEWS_FEEDS.map((feed) => fetch(`https://api.rss2json.com/v1/api.json?rss_url=${feed.query}`)));
+  const parsed = await Promise.all(results.map(async (result, index) => {
+    if (result.status !== 'fulfilled' || !result.value.ok) return [];
+    try {
+      const data = await result.value.json();
+      return (data.items || []).slice(0, 20).map((item) => ({
+        title: cleanNewsText(item.title || ''),
+        description: cleanNewsText(item.description || ''),
+        source: data.feed?.title || NEWS_FEEDS[index].label,
+        url: item.link || '',
+        publishedAt: item.pubDate || ''
+      }));
+    } catch { return []; }
+  }));
+  const rawArticles = parsed.flat();
+  const unique = [];
+  const seen = new Set();
+  rawArticles.sort((a, b) => String(b.publishedAt).localeCompare(String(a.publishedAt))).forEach((article) => {
+    const key = article.title.replace(/[\s「」『』【】。、！？!?]/g, '').toLowerCase();
+    if (!article.title || seen.has(key)) return;
+    seen.add(key);
+    const categories = classifyNews(article.title, article.description);
+    unique.push({ ...article, categories, summary: summarizeNews(article), interpretation: createNewsInterpretation(categories) });
+  });
+  const articles = unique.slice(0, 80);
+  const categoryCounts = {};
+  articles.forEach((article) => article.categories.forEach((category) => { categoryCounts[category] = (categoryCounts[category] || 0) + 1; }));
+  const digest = { updatedAt: Date.now(), engine: 'ローカル抽出要約（外部AIなし）', articles, categoryCounts, summary: createDigestSummary(articles, categoryCounts) };
+  localStorage.setItem('mellow-news-digest-v1', JSON.stringify(digest));
+  return digest;
+}
+
+function cleanNewsText(value) {
+  return String(value).replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+}
+
+function classifyNews(title, description) {
+  const text = `${title} ${description}`;
+  const categories = Object.entries(NEWS_GENRES).filter(([, keywords]) => keywords.some((keyword) => text.includes(keyword))).map(([category]) => category);
+  return categories.length ? categories.slice(0, 5) : ['国内ニュース'];
+}
+
+function summarizeNews(article) {
+  const sourceText = article.description && article.description.length > 20 ? article.description : article.title;
+  return sourceText.slice(0, 140) + (sourceText.length > 140 ? '…' : '');
+}
+
+function createNewsInterpretation(categories) {
+  const main = categories[0] || '話題';
+  return `${main}の話題として、会話のきっかけにできそう。事実の確認は元記事を見てね。`;
+}
+
+function createDigestSummary(articles, categoryCounts) {
+  const topCategories = Object.entries(categoryCounts).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([category, count]) => `${category}(${count})`);
+  return articles.length ? `収集${articles.length}件。多かったジャンルは${topCategories.join('、')}。要約は記事タイトル・説明をもとにした整理です。` : 'ニュースを取得できませんでした。通常の話題を使います。';
+}
 
 function load(key, fallback) {
   try {
@@ -214,6 +457,49 @@ function load(key, fallback) {
 function save() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state.messages));
   localStorage.setItem(MEMORY_KEY, JSON.stringify(state.memories));
+  persistHistory();
+}
+
+function openHistoryDb() {
+  return new Promise((resolve, reject) => {
+    if (!('indexedDB' in window)) return reject(new Error('IndexedDB unavailable'));
+    const request = indexedDB.open(DB_NAME, 1);
+    request.onupgradeneeded = () => request.result.createObjectStore('history', { keyPath: 'id' });
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+async function persistHistory() {
+  try {
+    const db = await openHistoryDb();
+    const transaction = db.transaction('history', 'readwrite');
+    transaction.objectStore('history').put({ id: 'current', messages: state.messages, memories: state.memories, updatedAt: Date.now() });
+  } catch {
+    // localStorage is kept as a fallback for browsers that block IndexedDB.
+  }
+}
+
+async function hydrateHistory() {
+  try {
+    const db = await openHistoryDb();
+    const record = await new Promise((resolve, reject) => {
+      const request = db.transaction('history', 'readonly').objectStore('history').get('current');
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    if (record && record.messages?.length > state.messages.length) {
+      state.messages = record.messages;
+      state.memories = record.memories || state.memories;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.messages));
+      localStorage.setItem(MEMORY_KEY, JSON.stringify(state.memories));
+      render();
+    } else if (!record) {
+      persistHistory();
+    }
+  } catch {
+    // The app remains usable with localStorage only.
+  }
 }
 
 function escapeHtml(value) {
@@ -250,12 +536,13 @@ function render() {
       <section class="memory-panel ${state.memoryOpen ? 'is-open' : ''}" aria-label="記憶">
         <div class="memory-panel-header">
           <p class="memory-title">ふたりのメモ</p>
-          <p class="memory-caption">この端末だけに保存</p>
+          <p class="memory-caption">${liveContext.dateLabel}${liveContext.weather ? ` · 東京 ${liveContext.weather}` : ''}</p>
         </div>
         <div class="memory-list">
           <span class="memory-pill">やさしい</span><span class="memory-pill">少し甘め</span><span class="memory-pill">質問はひとつ</span>
           ${state.memories.length ? state.memories.map((memory) => `<span class="memory-pill">${escapeHtml(memory)}</span>`).join('') : '<span class="memory-empty">会話を重ねると、大切なことがここに残るよ。</span>'}
         </div>
+        ${liveContext.newsDigest ? `<div class="news-digest"><p class="memory-title">今日の情報メモ</p><p class="news-summary">${escapeHtml(liveContext.newsDigest.summary)}</p>${liveContext.newsDigest.articles.slice(0, 5).map((article) => `<div class="news-item"><div><span class="news-category">${escapeHtml(article.categories.join('・'))}</span> ${escapeHtml(article.title)}</div><p>${escapeHtml(article.summary)}</p><small>${escapeHtml(article.source)} · <a href="${escapeHtml(article.url)}" target="_blank" rel="noreferrer">元記事</a></small></div>`).join('')}</div>` : ''}
       </section>
       <section class="chat" id="chat" aria-live="polite">
         <div class="date-divider"><span>今日</span></div>
@@ -326,17 +613,26 @@ function handleTopicPrompt() {
 }
 
 function createTopicPrompt() {
-  const hour = new Date().getHours();
   const memory = state.memories.at(-1);
-  const prompts = hour < 11
-    ? ['おはよう。今日はどんな一日にしたい？ 小さな楽しみをひとつ決めてみる？', '朝のメロから質問。よく眠れた？ 起きて最初に思ったことは何だった？']
-    : hour < 17
-      ? ['今ごろ何しているかな。今日の中で、少しでも気分がよかった瞬間はあった？', 'ふと気になったんだけど、最近よく聴いている音楽や、気になっているものはある？']
-      : hour < 22
-        ? ['おつかれさま。今日をひとことで表すなら、どんな一日だった？', '夜のメロから話題をひとつ。今日、誰かに言えなかったことはある？']
-        : ['夜も遅くなってきたね。今は眠る前に少し話したい気分？', '今日の最後に、よかったことをひとつだけメロに教えてくれる？'];
-  if (memory) return `前に「${memory}」って話してくれたのを思い出したよ。\n最近はどう？ その後、何か変わったことはあった？`;
-  return pickReply(prompts);
+  const recentTopics = state.messages.filter((message) => message.role === 'ai').slice(-20).map((message) => message.text);
+  const available = TOPIC_PROMPTS.filter((prompt) => !recentTopics.includes(prompt));
+  const newsArticles = liveContext.newsDigest?.articles || [];
+  if (newsArticles.length && Math.random() < 0.2) {
+    const article = newsArticles[Math.floor(Math.random() * newsArticles.length)];
+    const questions = [
+      'こういう話題、気になる？',
+      'このニュースについて、どう感じる？',
+      '詳しく知りたい話なら、いっしょに元記事を見てみる？'
+    ];
+    return `今日見かけた${article.categories[0] || '話題'}なんだけど、「${article.title}」だって。\n${article.summary}\n${questions[Math.floor(Math.random() * questions.length)]} それとも今日は別の話をする？`;
+  }
+  if (liveContext.weather && Math.random() < 0.3) {
+    return `今日は${liveContext.dateLabel}。東京は${liveContext.weather}みたいだよ。\n今日は外に出る予定ある？ それとも家でゆっくりする？`;
+  }
+  if (Math.random() < 0.15) return `今日は${liveContext.dateLabel}だね。\n今の自分に、どんな一日にしてあげたい？`;
+  if (memory && Math.random() < 0.3) return `前に「${memory}」って話してくれたのを思い出したよ。\n最近はどう？ その後、何か変わったことはあった？`;
+  const pool = available.length ? available : TOPIC_PROMPTS;
+  return pool[Math.floor(Math.random() * pool.length)];
 }
 
 function rememberFrom(text) {
@@ -459,6 +755,8 @@ function getRememberedName() {
 }
 
 render();
+hydrateHistory();
+loadLiveContext();
 
     </script>
   </body>
