@@ -687,6 +687,16 @@ function handleGenreGroup(group) {
 }
 
 function handleGenrePrompt(genre) {
+  if (genre === '本・小説・書籍') {
+    const text = '本のメニューだよ。気になるものを選んでね。';
+    state.messages.push({ id: crypto.randomUUID(), role: 'ai', text, time: nowTime() });
+    state.genreOpen = false;
+    state.genreGroup = null;
+    save();
+    render();
+    speakText(text);
+    return;
+  }
   const article = findRelevantNews(genre);
   if (article) rememberDiscussedArticle(article);
   const text = article
@@ -887,6 +897,7 @@ function renderMessage(message) {
       ${isUser ? '' : '<div class="message-avatar">m</div>'}
       <div class="message-stack">
         <div class="bubble ${isUser ? 'user' : 'ai'}">${escapeHtml(message.text)}</div>
+        ${!isUser && /本のメニュー/.test(message.text) ? '<div class="message-actions"><button class="quick-reply-button" data-quick-reply="本の週間ランキング">週間ランキング</button><button class="quick-reply-button" data-quick-reply="本の月間ランキング">月間ランキング</button><button class="quick-reply-button" data-quick-reply="今日の本を紹介して">今日の本</button></div>' : ''}
         ${!isUser && /掘ってみる？|深掘りしてみる？/.test(message.text) && liveContext.lastDiscussedArticle ? '<div class="message-actions"><button class="quick-reply-button" data-quick-reply="深掘りして">深掘りして</button><button class="quick-reply-button" data-quick-reply="その続き">その続き</button></div>' : ''}
         <div class="message-meta">${escapeHtml(message.time)}</div>
       </div>
