@@ -9,6 +9,7 @@
     <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNlOGEwODEiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2M4Nzg2OSIgLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTMyIiBmaWxsPSIjZmZmOGYxIiAvPgogIDxwYXRoIGQ9Ik0xMTYgMTUwYzAtMjggMjItNTAgNTAtNTBoMTgwYzI4IDAgNTAgMjIgNTAgNTB2MTQyYzAgMjgtMjIgNTAtNTAgNTBIMjQ1bC04MiA3MHYtNzBoLTdjLTIyIDAtNDAtMTgtNDAtNDBWMTUwWiIgZmlsbD0idXJsKCNnKSIgLz4KICA8Y2lyY2xlIGN4PSIyMTEiIGN5PSIyMTgiIHI9IjE5IiBmaWxsPSIjZmZmOGYxIiAvPgogIDxjaXJjbGUgY3g9IjMwMSIgY3k9IjIxOCIgcj0iMTkiIGZpbGw9IiNmZmY4ZjEiIC8+CiAgPHBhdGggZD0iTTIwNSAyNzNjMjcgMjIgNjUgMjIgOTIgMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmOGYxIiBzdHJva2Utd2lkdGg9IjE0IiBzdHJva2UtbGluZWNhcD0icm91bmQiIC8+Cjwvc3ZnPgo=" type="image/svg+xml" />
     <title>mellow — AIパートナー</title>
     <style>
+@import url('https://fonts.googleapis.com/css2?family=Kosugi+Maru&family=Nunito:wght@500;600;700;800&display=swap');
 
 :root {
   color-scheme: light;
@@ -127,6 +128,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .memory-empty { color: #806963; font-size: 13px; }
 .news-digest { margin-top: 16px; padding-top: 13px; border-top: 1px solid rgba(217, 143, 117, .18); }
 .news-summary { margin: 6px 0 10px; color: #806963; font-size: 12px; line-height: 1.6; }
+.news-refresh-status { margin: 0 0 8px; color: #9b8580; font-size: 10px; line-height: 1.55; }
 .news-item { padding: 9px 0; border-top: 1px solid rgba(112, 78, 69, .08); font-size: 12px; line-height: 1.55; }
 .news-category { color: var(--coral-deep); font-size: 11px; }
 .news-item p { margin: 4px 0; color: #6f5a54; }
@@ -207,14 +209,20 @@ button { -webkit-tap-highlight-color: transparent; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
     </style>
   </head>
   <body>
     <div id="app"></div>
     <script>
+
 const STORAGE_KEY = 'mellow-conversation-v1';
 const MEMORY_KEY = 'mellow-memories-v1';
 const KNOWLEDGE_THREAD_KEY = 'mellow-knowledge-thread-v1';
+const NEWS_CACHE_KEY = 'mellow-news-digest-v1';
+const NEWS_SEEN_KEY = 'mellow-news-seen-v1';
+const NEWS_GENRE_KEY = 'mellow-news-genre-daily-v1';
+const NEWS_CHECK_INTERVAL = 15 * 60 * 1000;
 const DB_NAME = 'mellow-history-db';
 const TOPIC_PROMPTS = [
   '今日いちばん印象に残った出来事は何だった？',
@@ -405,6 +413,40 @@ const NEWS_GENRE_GROUPS = {
   '自然・暮らし': ['宇宙・天文', '動物・ペット', '自然・環境', '運動・フィットネス', '食べ物・グルメ', '旅行・観光・レジャー', '面白ニュース・珍事件', '不思議な出来事・雑学', '季節の話題・行事', '世界の珍しい話題']
 };
 
+const BOOK_RANKINGS = {
+  weekly: {
+    label: '先週の売れ筋本', period: '2026年12月8日調べ', source: '日販調べ', url: 'https://www.nippan.co.jp/ranking/weekly/',
+    books: [
+      ['GOAT Winter 2027', '記載なし'], ['雨穴の家', '雨穴'], ['あっという間にかんたん年賀状 2027年版', '技術評論社編集部'], ['世界一かんたん定番年賀状 2027', '年賀状素材集編集部'], ['かんたん家計ノート 2027', '講談社'], ['未来宗教の使命', '大川隆法'], ['シンプル家計ノート 2027', '記載なし'], ['いちばんかんたん＋いちばんお値うち 家計ノート 2027', '記載なし'], ['TYPE-MOONエース VOL.18', '記載なし'], ['このミステリーがすごい！ 2027年版', '『このミステリーがすごい！』編集部']
+    ]
+  },
+  monthly: {
+    label: '今月の売れ筋本', period: '2026年11月', source: '日販調べ', url: 'https://www.nippan.co.jp/ranking/monthly/',
+    books: [
+      ['雨穴の家', '雨穴'], ['遊☆戯☆王ジャンプ', '高橋和希'], ['ハーバード、スタンフォード、オックスフォード… 科学的に証明された すごい習慣大百科', '堀田秀吾'], ['パンどろぼうとさすらいラーメン', '柴田ケイコ'], ['シンプル家計ノート 2027', '記載なし'], ['いちばんかんたん＋いちばんお値うち 家計ノート 2027', '記載なし'], ['かんたん家計ノート 2027', '講談社'], ['明るい暮らしの家計簿 2027年版', 'ときわ総合サービス'], ['世界一かんたん定番年賀状 2027', '年賀状素材集編集部'], ['のび～る！ 最強リアル海のいきもの大集結BOOK サメ＆シャチ ライバル出現スペシャル！', '記載なし']
+    ]
+  }
+};
+
+const BOOK_INTRODUCED_KEY = 'mellow-book-introduced-v1';
+const BOOK_THREAD_KEY = 'mellow-book-thread-v1';
+const BOOK_DATA_CHECKED_AT = '2026-12-11T23:59:38+09:00';
+
+const BOOK_PUBLIC_DETAILS = {
+  '雨穴の家': {
+    overview: '雨穴さんの約10年の活動記録をたどる「ヒストリー」と、そこに隠された謎を追う約140ページの新作ミステリーがつながる構成だと、公開紹介で確認できるよ。',
+    points: '過去の作品や記録を手がかりに、伏線やヒントを探しながら読み進め、読み終えたあとに誰かと考察を語り合えるタイプの本だね。',
+    message: '作品の仕掛けを一度で決めつけず、前の記録や小さな違和感を振り返りながら楽しむことがポイントになりそう。',
+    source: 'https://www.futabasha.co.jp/book/97845752493470000000'
+  },
+  'ハーバード、スタンフォード、オックスフォード… 科学的に証明された すごい習慣大百科': {
+    overview: '公開されている商品紹介では、研究機関などの研究をもとにした112個の習慣化テクニックを、図解を交えて紹介する本と説明されているよ。',
+    points: '一度に全部を実践するのではなく、自分の生活に合う小さな行動を選び、続けやすい形に置き換えて試す読み方が向いていそう。',
+    message: '知識を集めるだけで終わらせず、今日ひとつだけ行動に移すことを大切にする本として紹介できるね。',
+    source: 'https://www.amazon.co.jp/dp/481563341X'
+  }
+};
+
 async function loadLiveContext() {
   const weatherUrl = 'https://api.open-meteo.com/v1/forecast?latitude=35.6762&longitude=139.6503&current=temperature_2m,weather_code&timezone=Asia%2FTokyo';
   const weatherResult = await Promise.allSettled([fetch(weatherUrl)]).then((results) => results[0]);
@@ -416,14 +458,16 @@ async function loadLiveContext() {
     }
   } catch { /* fallback to ordinary topics */ }
   liveContext.newsDigest = await collectNewsDigest();
-  liveContext.headlines = liveContext.newsDigest.articles.slice(0, 5).map((article) => article.title);
+  liveContext.headlines = liveContext.newsDigest?.articles?.slice(0, 5).map((article) => article.title) || [];
   render();
 }
 
 async function collectNewsDigest() {
-  const cached = load('mellow-news-digest-v1', null);
-  if (cached && Date.now() - cached.updatedAt < 15 * 60 * 1000) return cached;
+  const now = Date.now();
+  const cached = load(NEWS_CACHE_KEY, null);
+  if (cached && now - (cached.lastCheckedAt || cached.updatedAt || 0) < NEWS_CHECK_INTERVAL) return { ...cached, refreshStatus: '確認待ち' };
   const results = await Promise.allSettled(NEWS_FEEDS.map((feed) => fetch(`https://api.rss2json.com/v1/api.json?rss_url=${feed.query}`)));
+  const successfulFeeds = results.filter((result) => result.status === 'fulfilled' && result.value.ok).length;
   const parsed = await Promise.all(results.map(async (result, index) => {
     if (result.status !== 'fulfilled' || !result.value.ok) return [];
     try {
@@ -438,6 +482,12 @@ async function collectNewsDigest() {
     } catch { return []; }
   }));
   const rawArticles = parsed.flat();
+  if (!rawArticles.length || successfulFeeds === 0) {
+    if (!cached) return null;
+    const failed = { ...cached, lastCheckedAt: now, refreshStatus: '取得失敗', refreshMessage: '今回の取得に失敗したため、前回の確認結果を表示しています。', isLatest: false };
+    localStorage.setItem(NEWS_CACHE_KEY, JSON.stringify(failed));
+    return failed;
+  }
   const unique = [];
   const seen = new Set();
   rawArticles.sort((a, b) => String(b.publishedAt).localeCompare(String(a.publishedAt))).forEach((article) => {
@@ -447,12 +497,53 @@ async function collectNewsDigest() {
     const categories = classifyNews(article.title, article.description);
     unique.push({ ...article, categories, summary: summarizeNews(article), keywords: extractNewsKeywords(article, categories), interpretation: createNewsInterpretation(categories) });
   });
-  const articles = unique.slice(0, 80);
-  const categoryCounts = {};
-  articles.forEach((article) => article.categories.forEach((category) => { categoryCounts[category] = (categoryCounts[category] || 0) + 1; }));
-  const digest = { updatedAt: Date.now(), engine: 'ローカル抽出要約（外部AIなし）', articles, categoryCounts, summary: createDigestSummary(articles, categoryCounts) };
-  localStorage.setItem('mellow-news-digest-v1', JSON.stringify(digest));
+  const seenHistory = load(NEWS_SEEN_KEY, {});
+  const freshArticles = unique.filter((article) => !seenHistory[newsArticleKey(article)]);
+  const nextSeenHistory = { ...seenHistory };
+  unique.forEach((article) => { nextSeenHistory[newsArticleKey(article)] = now; });
+  const trimmedSeenHistory = Object.fromEntries(Object.entries(nextSeenHistory).sort((a, b) => b[1] - a[1]).slice(0, 800));
+  localStorage.setItem(NEWS_SEEN_KEY, JSON.stringify(trimmedSeenHistory));
+  const merged = [...freshArticles, ...(cached?.articles || [])].filter((article, index, list) => list.findIndex((candidate) => newsArticleKey(candidate) === newsArticleKey(article)) === index);
+  const articles = (freshArticles.length ? merged : (cached?.articles || unique)).slice(0, 80);
+  const dayKey = tokyoDayKey(new Date(now));
+  const dailyGenre = load(NEWS_GENRE_KEY, null);
+  let categoryCounts = dailyGenre?.dayKey === dayKey ? dailyGenre.categoryCounts : null;
+  let genreUpdatedAt = dailyGenre?.dayKey === dayKey ? dailyGenre.updatedAt : now;
+  if (!categoryCounts) {
+    categoryCounts = {};
+    articles.forEach((article) => article.categories.forEach((category) => { categoryCounts[category] = (categoryCounts[category] || 0) + 1; }));
+    localStorage.setItem(NEWS_GENRE_KEY, JSON.stringify({ dayKey, updatedAt: genreUpdatedAt, categoryCounts }));
+  }
+  const contentUpdatedAt = freshArticles.length ? now : (cached?.contentUpdatedAt || cached?.updatedAt || now);
+  const digest = {
+    updatedAt: contentUpdatedAt,
+    contentUpdatedAt,
+    lastCheckedAt: now,
+    genreUpdatedAt,
+    newCount: freshArticles.length,
+    refreshStatus: freshArticles.length ? '新着あり' : '新着なし',
+    refreshMessage: freshArticles.length ? `${freshArticles.length}件の新着を反映しました。` : '新着記事はありませんでした。前回の記事を再表示しています。',
+    isLatest: Boolean(freshArticles.length),
+    engine: 'ローカル抽出要約（外部AIなし）',
+    articles,
+    categoryCounts,
+    summary: createDigestSummary(articles, categoryCounts)
+  };
+  localStorage.setItem(NEWS_CACHE_KEY, JSON.stringify(digest));
   return digest;
+}
+
+function newsArticleKey(article) {
+  return `${article.url || ''}|${article.title.replace(/[\s「」『』【】。、！？!?]/g, '').toLowerCase()}`;
+}
+
+function tokyoDayKey(date) {
+  return new Intl.DateTimeFormat('ja-JP', { dateStyle: 'short', timeZone: 'Asia/Tokyo' }).format(date);
+}
+
+function formatUpdateTime(timestamp) {
+  if (!timestamp) return '未取得';
+  return new Intl.DateTimeFormat('ja-JP', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Asia/Tokyo' }).format(new Date(timestamp));
 }
 
 function cleanNewsText(value) {
@@ -486,6 +577,49 @@ function createNewsInterpretation(categories) {
 function createDigestSummary(articles, categoryCounts) {
   const topCategories = Object.entries(categoryCounts).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([category, count]) => `${category}(${count})`);
   return articles.length ? `収集${articles.length}件。多かったジャンルは${topCategories.join('、')}。要約は記事タイトル・説明をもとにした整理です。` : 'ニュースを取得できませんでした。通常の話題を使います。';
+}
+
+function getBookRecords(period) {
+  return BOOK_RANKINGS[period].books.map(([title, author], index) => ({ rank: index + 1, title, author, period, ...BOOK_RANKINGS[period] }));
+}
+
+function getWeekdayBook() {
+  const weekdayName = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'Asia/Tokyo' }).format(new Date());
+  const weekday = ({ Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6, Sun: 0 })[weekdayName] || 1;
+  const candidates = [...getBookRecords('weekly'), ...getBookRecords('monthly')].filter((book) => BOOK_PUBLIC_DETAILS[book.title]);
+  const history = load(BOOK_INTRODUCED_KEY, []);
+  const fresh = candidates.filter((book) => !history.includes(book.title));
+  const pool = fresh.length ? fresh : candidates;
+  const selected = pool[(Math.max(1, weekday) - 1) % pool.length];
+  if (selected && !history.includes(selected.title)) localStorage.setItem(BOOK_INTRODUCED_KEY, JSON.stringify([...history.slice(-30), selected.title]));
+  return selected || getBookRecords('weekly')[0];
+}
+
+function createBookRankingReply(period) {
+  const ranking = BOOK_RANKINGS[period];
+  const lines = getBookRecords(period).map((book) => {
+    const intro = BOOK_PUBLIC_DETAILS[book.title]?.overview || 'ランキング掲載作品。詳しい内容は出典先の書誌情報で確認できるよ。';
+    return `${book.rank}位「${book.title}」／${book.author}\n　${intro}`;
+  });
+  const updateRule = period === 'weekly' ? '週間ランキングは毎週木曜日の午後に、公式掲載ページの更新を確認する運用だよ。' : '月間ランキングは新しい集計結果が公式掲載ページに公開された後に確認する運用だよ。';
+  return `${ranking.label}を紹介するね。集計期間は${ranking.period}、${ranking.source}だよ。\n${lines.join('\n')}\n詳しい紹介や順位の確認は出典を見てね。${ranking.url}\n\n登録データの最終確認：${formatUpdateTime(new Date(BOOK_DATA_CHECKED_AT).getTime())}\n更新方針：${updateRule}`;
+}
+
+function createBookSummaryReply() {
+  const requestedThread = load(BOOK_THREAD_KEY, null);
+  const book = requestedThread || getWeekdayBook();
+  localStorage.setItem(BOOK_THREAD_KEY, JSON.stringify(book));
+  const details = BOOK_PUBLIC_DETAILS[book.title];
+  if (!details) return `今日の本は「${book.title}」（${book.author}）にしようかな。公開情報だけでは内容を十分に確認できないため、推測で長い要約は作らないね。出版社や書店の紹介を確認できたら、メロと感想を話そう。`;
+  return `今日の一冊は「${book.title}」、${book.author}さんの本だよ。約10分で聞けるように、本文を転載せず公開情報をもとに整理するね。\n\n【概要】\n${details.overview}\n\n【重要なポイント】\n${details.points}\n\n【著者が伝えたいこととして読み取れる方向】\n${details.message}\n\n【日常への活かし方】\nまずは気になったポイントをひとつだけ選んで、今日の生活で試せる小さな行動や、誰かと話したい問いに置き換えてみよう。これは本文の引用ではなく、メロの会話用の整理だよ。\n\n【メロから質問】\nこの本、概要を聞いて気になった？ もう少し内容を掘る？\n出典：${details.source}`;
+}
+
+function createBookReply(text) {
+  if (/今月|月間|月の|今月のランキング/i.test(text)) return createBookRankingReply('monthly');
+  if (/先週|週間|週の|週刊|売れ筋|ベストセラー|ランキング/i.test(text)) return createBookRankingReply('weekly');
+  if (/その本|この本|もっと詳しく|本の続き|続き.*本/i.test(text) && load(BOOK_THREAD_KEY, null)) return createBookSummaryReply();
+  if (/要約|今日の一冊|今日の本|平日の本|一日一冊|本を紹介|おすすめの本|人気の本|本を読んだ|本の内容|読書|本について/i.test(text)) return createBookSummaryReply();
+  return null;
 }
 
 function extractNewsKeywords(article, categories) {
@@ -651,14 +785,21 @@ function selectJapaneseVoice() {
 
 function speakText(text) {
   if (!state.voiceMode || !('speechSynthesis' in window) || !text) return;
-  const utterance = new SpeechSynthesisUtterance(String(text).replace(/https?:\/\/\S+/g, '').slice(0, 520));
-  utterance.lang = 'ja-JP';
-  utterance.rate = 0.95;
-  utterance.pitch = 1.08;
-  const voice = selectJapaneseVoice();
-  if (voice) utterance.voice = voice;
   window.speechSynthesis.cancel();
-  window.speechSynthesis.speak(utterance);
+  const chunks = String(text).replace(/https?:\/\/\S+/g, '').split(/(?<=[。！？!?])|\n+/).map((chunk) => chunk.trim()).filter(Boolean).flatMap((chunk) => chunk.match(/.{1,180}/g) || []);
+  let index = 0;
+  const speakNext = () => {
+    if (!state.voiceMode || index >= chunks.length) return;
+    const utterance = new SpeechSynthesisUtterance(chunks[index++]);
+    utterance.lang = 'ja-JP';
+    utterance.rate = 0.95;
+    utterance.pitch = 1.08;
+    const voice = selectJapaneseVoice();
+    if (voice) utterance.voice = voice;
+    utterance.onend = speakNext;
+    window.speechSynthesis.speak(utterance);
+  };
+  speakNext();
 }
 
 function toggleVoiceMode() {
@@ -696,7 +837,7 @@ function render() {
           <span class="memory-pill">やさしい</span><span class="memory-pill">少し甘め</span><span class="memory-pill">質問はひとつ</span>
           ${state.memories.length ? state.memories.map((memory) => `<span class="memory-pill">${escapeHtml(memory)}</span>`).join('') : '<span class="memory-empty">会話を重ねると、大切なことがここに残るよ。</span>'}
         </div>
-        ${liveContext.newsDigest ? `<div class="news-digest"><p class="memory-title">今日の情報メモ</p><p class="news-summary">${escapeHtml(liveContext.newsDigest.summary)}</p>${liveContext.newsDigest.articles.slice(0, 5).map((article) => `<div class="news-item"><div><span class="news-category">${escapeHtml(article.categories.join('・'))}</span> ${escapeHtml(article.title)}</div><p>${escapeHtml(article.summary)}</p><small>${escapeHtml(article.source)} · <a href="${escapeHtml(article.url)}" target="_blank" rel="noreferrer">元記事</a></small></div>`).join('')}</div>` : ''}
+        ${liveContext.newsDigest ? `<div class="news-digest"><p class="memory-title">今日の情報メモ</p><p class="news-summary">${escapeHtml(liveContext.newsDigest.summary)}</p><p class="news-refresh-status">状態：${escapeHtml(liveContext.newsDigest.refreshStatus || '表示中')}<br>${escapeHtml(liveContext.newsDigest.refreshMessage || '')}<br>取得確認：${escapeHtml(formatUpdateTime(liveContext.newsDigest.lastCheckedAt))} · 記事更新：${escapeHtml(formatUpdateTime(liveContext.newsDigest.contentUpdatedAt || liveContext.newsDigest.updatedAt))} · ジャンル整理：${escapeHtml(formatUpdateTime(liveContext.newsDigest.genreUpdatedAt))}</p>${liveContext.newsDigest.articles.slice(0, 5).map((article) => `<div class="news-item"><div><span class="news-category">${escapeHtml(article.categories.join('・'))}</span> ${escapeHtml(article.title)}</div><p>${escapeHtml(article.summary)}</p><small>${escapeHtml(article.source)} · <a href="${escapeHtml(article.url)}" target="_blank" rel="noreferrer">元記事</a></small></div>`).join('')}</div>` : '<div class="news-digest"><p class="memory-title">今日の情報メモ</p><p class="news-refresh-status">ニュースの取得に失敗しました。古い記事を最新情報として表示していません。</p></div>'}
       </section>
       <section class="chat" id="chat" aria-live="polite">
         <div class="date-divider"><span>今日</span></div>
@@ -874,6 +1015,9 @@ function createLocalReply(text) {
     return pickReply(['うん、今日は恋人みたいに近くにいるね。今、どんな気分？', 'わかった。あなたの味方でいるよ。ぎゅっとしてほしい？ それとも話を聞こうか？', 'ここでは、少し甘えても大丈夫。メロにしてほしいことはある？']);
   }
 
+  const bookReply = createBookReply(cleanText);
+  if (bookReply) return bookReply;
+
   const knowledgeReply = createKnowledgeReply(cleanText);
   if (knowledgeReply) return knowledgeReply;
 
@@ -944,6 +1088,9 @@ loadLiveContext();
 window.setInterval(() => {
   if (!document.hidden) loadLiveContext();
 }, 15 * 60 * 1000);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && (!liveContext.newsDigest || Date.now() - (liveContext.newsDigest.lastCheckedAt || 0) >= NEWS_CHECK_INTERVAL)) loadLiveContext();
+});
 
     </script>
   </body>
